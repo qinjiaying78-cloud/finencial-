@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>简账 AI（JianZhang AI）· 面向单人财务与审计的真实做账工作台</title>
+
+  <!-- Google Fonts: Noto Serif SC & Noto Sans SC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF9F5',
+            surface: '#FFFFFF',
+            warm: '#F4F1EA',
+            charcoal: '#141413',
+            muted: '#5C5A55',
+            terracotta: '#D97757',
+            terracottaHover: '#C26344',
+            borderWarm: '#EAE6DF',
+          },
+          fontFamily: {
+            serif: ['"Noto Serif SC"', '"Songti SC"', 'Georgia', 'serif'],
+            sans: ['"Noto Sans SC"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF9F5;
+      color: #141413;
+      font-family: "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 学术感无竖线三线表 */
+    .three-line-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-top: 2px solid #141413;
+      border-bottom: 2px solid #141413;
+    }
+    .three-line-table thead th {
+      border-bottom: 1px solid #141413;
+      padding: 0.85rem 1rem;
+      text-align: left;
+      font-weight: 600;
+      color: #141413;
+      font-size: 0.9rem;
+    }
+    .three-line-table tbody td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid #EAE6DF;
+      color: #3A3936;
+      font-size: 0.92rem;
+      vertical-align: top;
+    }
+    .three-line-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* 自定义滑块样式 */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #EAE6DF;
+      height: 6px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #D97757;
+      cursor: pointer;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(20, 20, 19, 0.18);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #C26344;
+    }
+
+    /* FAQ 手风琴过渡 */
+    .faq-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.28s ease, opacity 0.28s ease;
+      opacity: 0;
+    }
+    .faq-item.open .faq-content {
+      max-height: 420px;
+      opacity: 1;
+    }
+    .faq-item.open .faq-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* 打印样式：纯净黑白排版，仅输出调查报告正文 */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #report-preview-container {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+      }
+      #report-printable-area {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        color: #000000 !important;
+      }
+      #report-printable-area * {
+        color: #000000 !important;
+        background: transparent !important;
+      }
+      .three-line-table {
+        border-top: 1.5pt solid #000000 !important;
+        border-bottom: 1.5pt solid #000000 !important;
+      }
+      .three-line-table thead th {
+        border-bottom: 0.75pt solid #000000 !important;
+      }
+      .three-line-table tbody td {
+        border-bottom: 0.5pt solid #CCCCCC !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-terracotta/20 selection:text-charcoal">
+
+  <!-- ==================== 1. 顶部导航栏 ==================== -->
+  <header class="no-print sticky top-0 z-40 bg-cream/90 backdrop-blur-md border-b border-borderWarm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <!-- 左侧品牌 -->
+      <a href="#intro" class="flex items-center gap-3 group">
+        <div class="w-9 h-9 rounded-xl bg-charcoal text-cream flex items-center justify-center shadow-sm group-hover:bg-terracotta transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-serif font-bold text-base sm:text-lg tracking-tight text-charcoal leading-tight">
+            简账 AI
+          </span>
+          <span class="text-[11px] text-muted tracking-wide">真实财务工作台</span>
+        </div>
+      </a>
+
+      <!-- 右侧导航锚点 -->
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-muted">
+        <a href="#intro" class="hover:text-charcoal transition-colors">软件介绍</a>
+        <a href="#download" class="hover:text-charcoal transition-colors">下载安装</a>
+        <a href="#feedback" class="hover:text-charcoal transition-colors">提交建议领 AI 额度</a>
+        <a href="#feedback" onclick="switchFeedbackTab('history')" class="hover:text-charcoal transition-colors">历史记录</a>
+      </nav>
+
+      <!-- 右侧主按钮 & 移动端菜单 -->
+      <div class="flex items-center gap-3">
+        <a
+          href="https://productionresultssa8.blob.core.windows.net/actions-results/35b9ad2a-82c0-4099-bf93-e33142ea71a2/workflow-job-run-737bb535-f39f-5d38-a6cd-9cfe0608d449/artifacts/78dcc7520a71cf909c0cab2765f608601b30d4c12cbdcfeac67a1f7f240d3a53.zip?rscd=attachment%3B+filename%3D%22jianzhang-ai-win.zip%22&rsct=application%2Fzip&se=2026-12-12T03%3A56%3A53Z&sig=KdjYEw1Y4EwoZBIo47B2LisLjkluexkvv%2FPpz239mJc%3D&ske=2026-12-12T06%3A42%3A57Z&skoid=ca7593d4-ee42-46cd-af88-8b886a2f84eb&sks=b&skt=2026-12-12T02%3A42%3A57Z&sktid=398a6654-997b-47e9-b12b-9515b896b4de&skv=2025-11-05&sp=r&spr=https&sr=b&st=2026-12-12T03%3A46%3A48Z&sv=2025-11-05"
+          download="jianzhang-ai-win.zip"
+          target="_blank"
+          rel="noopener noreferrer"
+          onclick="notifyDownload()"
+          class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-terracotta hover:bg-terracottaHover text-white text-sm font-medium shadow-sm transition-all active:scale-95"
+        >
+          <span>立即下载 Windows 版</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+          </svg>
+        </a>
+        <button id="mobile-menu-btn" type="button" aria-label="打开菜单" class="md:hidden p-2 rounded-lg text-charcoal hover:bg-warm transition-colors">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 移动端下拉菜单 -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-borderWarm bg-cream px-4 py-4 space-y-2">
+      <a href="#intro" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-charcoal hover:bg-warm">软件介绍</a>
+      <a href="#download" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-charcoal hover:bg-warm">下载安装</a>
+      <a href="#feedback" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-charcoal hover:bg-warm">提交建议领 AI 额度</a>
+      <a href="#feedback" onclick="switchFeedbackTab('history')" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-charcoal hover:bg-warm">历史记录</a>
+      <a
+        href="https://productionresultssa8.blob.core.windows.net/actions-results/35b9ad2a-82c0-4099-bf93-e33142ea71a2/workflow-job-run-737bb535-f39f-5d38-a6cd-9cfe0608d449/artifacts/78dcc7520a71cf909c0cab2765f608601b30d4c12cbdcfeac67a1f7f240d3a53.zip?rscd=attachment%3B+filename%3D%22jianzhang-ai-win.zip%22&rsct=application%2Fzip&se=2026-12-12T03%3A56%3A53Z&sig=KdjYEw1Y4EwoZBIo47B2LisLjkluexkvv%2FPpz239mJc%3D&ske=2026-12-12T06%3A42%3A57Z&skoid=ca7593d4-ee42-46cd-af88-8b886a2f84eb&sks=b&skt=2026-12-12T02%3A42%3A57Z&sktid=398a6654-997b-47e9-b12b-9515b896b4de&skv=2025-11-05&sp=r&spr=https&sr=b&st=2026-12-12T03%3A46%3A48Z&sv=2025-11-05"
+        download="jianzhang-ai-win.zip"
+        target="_blank"
+        rel="noopener noreferrer"
+        onclick="notifyDownload()"
+        class="mobile-nav-link block text-center mt-2 px-4 py-2.5 rounded-xl bg-terracotta text-white text-sm font-medium"
+      >
+        立即下载 Windows 版
+      </a>
+    </div>
+  </header>
+
+  <main class="flex-1">
+
+    <!-- ==================== 2. Hero 首屏与软件介绍 ==================== -->
+    <section id="intro" class="no-print pt-16 pb-20 sm:pt-24 sm:pb-28">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Hero 标题区 -->
+        <div class="max-w-3xl mx-auto text-center">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-warm border border-borderWarm text-xs font-medium text-muted mb-6">
+            <span class="w-2 h-2 rounded-full bg-terracotta"></span>
+            <span>JianZhang AI · 本地 FastAPI + SQLite 持久化存储</span>
+          </div>
+          <h1 class="font-serif text-3xl sm:text-5xl font-bold text-charcoal tracking-tight leading-snug sm:leading-tight mb-6">
+            简账 AI — 面向单人财务与审计的真实做账工作台
+          </h1>
+          <p class="text-base sm:text-lg text-muted leading-relaxed mb-10 max-w-2xl mx-auto">
+            聚焦真实单人财务记账流程、事务所审计底稿整理、高效对账与实物盘点；本地 FastAPI + SQLite 持久化存储，无虚拟练习账目，数据完全掌握在自己手中。
+          </p>
+
+          <!-- 双主要操作按钮 -->
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <a
+              href="https://productionresultssa8.blob.core.windows.net/actions-results/35b9ad2a-82c0-4099-bf93-e33142ea71a2/workflow-job-run-737bb535-f39f-5d38-a6cd-9cfe0608d449/artifacts/78dcc7520a71cf909c0cab2765f608601b30d4c12cbdcfeac67a1f7f240d3a53.zip?rscd=attachment%3B+filename%3D%22jianzhang-ai-win.zip%22&rsct=application%2Fzip&se=2026-12-12T03%3A56%3A53Z&sig=KdjYEw1Y4EwoZBIo47B2LisLjkluexkvv%2FPpz239mJc%3D&ske=2026-12-12T06%3A42%3A57Z&skoid=ca7593d4-ee42-46cd-af88-8b886a2f84eb&sks=b&skt=2026-12-12T02%3A42%3A57Z&sktid=398a6654-997b-47e9-b12b-9515b896b4de&skv=2025-11-05&sp=r&spr=https&sr=b&st=2026-12-12T03%3A46%3A48Z&sv=2025-11-05"
+              download="jianzhang-ai-win.zip"
+              target="_blank"
+              rel="noopener noreferrer"
+              onclick="notifyDownload()"
+              class="w-full sm:w-auto px-7 py-3.5 rounded-full bg-terracotta hover:bg-terracottaHover text-white font-medium text-sm sm:text-base shadow-sm transition-all active:scale-95 flex items-center justify-center gap-2"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+              </svg>
+              <span>立即下载 Windows 版</span>
+            </a>
+            <a
+              href="https://qinjiaying78-cloud.github.io/Finance-Workbench/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-full sm:w-auto px-7 py-3.5 rounded-full bg-surface hover:bg-warm text-charcoal border border-borderWarm font-medium text-sm sm:text-base transition-all flex items-center justify-center gap-2"
+            >
+              <svg class="w-4 h-4 text-terracotta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+              </svg>
+              <span>在线网页版预览</span>
+            </a>
+          </div>
+
+          <!-- 首屏激励横幅 -->
+          <div class="mt-8 inline-flex flex-col sm:flex-row items-center gap-2.5 px-5 py-3 rounded-2xl bg-warm/90 border border-borderWarm text-xs sm:text-sm text-charcoal">
+            <span class="px-2 py-0.5 rounded-md bg-terracotta text-white text-xs font-semibold shrink-0">共创福利</span>
+            <span>提交功能建议或 App 命名建议，并在表单中填写您的账户名称，核实后将<strong class="text-terracotta">直接向您的账户发放 AI 试用额度</strong>。</span>
+            <a href="#feedback" class="text-terracotta hover:text-terracottaHover font-medium underline underline-offset-4 shrink-0">立即前往 →</a>
+          </div>
+        </div>
+
+        <!-- 3. 核心特性 4 张极简卡片 -->
+        <div class="mt-20 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="bg-surface rounded-2xl p-6 border border-borderWarm hover:border-terracotta/40 transition-colors">
+            <div class="w-10 h-10 rounded-xl bg-warm flex items-center justify-center text-terracotta mb-4">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <h3 class="font-serif font-semibold text-lg text-charcoal mb-2">真实单人财务流程</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              拒绝虚拟演示账目，严格贴合真实凭证录入、科目归集与账簿登记逻辑，拿来就能做实账。
+            </p>
+          </div>
+
+          <div class="bg-surface rounded-2xl p-6 border border-borderWarm hover:border-terracotta/40 transition-colors">
+            <div class="w-10 h-10 rounded-xl bg-warm flex items-center justify-center text-terracotta mb-4">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+              </svg>
+            </div>
+            <h3 class="font-serif font-semibold text-lg text-charcoal mb-2">审计底稿与快速对账</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              专为事务所从业者与财务人员设计，高效核对银行流水与往来明细，清晰归档审计底稿。
+            </p>
+          </div>
+
+          <div class="bg-surface rounded-2xl p-6 border border-borderWarm hover:border-terracotta/40 transition-colors">
+            <div class="w-10 h-10 rounded-xl bg-warm flex items-center justify-center text-terracotta mb-4">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+              </svg>
+            </div>
+            <h3 class="font-serif font-semibold text-lg text-charcoal mb-2">实物盘点辅助</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              针对存货与固定资产盘点场景，简化账实差异核对流程，快速留存盘点记录与调整依据。
+            </p>
+          </div>
+
+          <div class="bg-surface rounded-2xl p-6 border border-borderWarm hover:border-terracotta/40 transition-colors">
+            <div class="w-10 h-10 rounded-xl bg-warm flex items-center justify-center text-terracotta mb-4">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+            </div>
+            <h3 class="font-serif font-semibold text-lg text-charcoal mb-2">本地离线与 AI 赋能</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              基于本地 FastAPI + SQLite 持久化存储，核心账目隐私安全可控，并支持按需接入 AI 辅助处理。
+            </p>
+          </div>
+        </div>
+
+        <!-- 软件规格三线表 -->
+        <div class="mt-16 max-w-4xl mx-auto">
+          <div class="flex items-baseline justify-between mb-4">
+            <h2 class="font-serif text-xl font-semibold text-charcoal">软件规格概览</h2>
+            <span class="text-xs text-muted">简账 AI · Windows 桌面工作台</span>
+          </div>
+          <div class="overflow-x-auto bg-surface rounded-2xl p-5 sm:p-6 border border-borderWarm">
+            <table class="three-line-table">
+              <thead>
+                <tr>
+                  <th class="w-1/4">规格项目</th>
+                  <th>详细说明</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="font-medium text-charcoal">运行平台</td>
+                  <td>Windows 10 / 11（64 位操作系统）</td>
+                </tr>
+                <tr>
+                  <td class="font-medium text-charcoal">安装包格式</td>
+                  <td><code class="px-1.5 py-0.5 rounded bg-warm text-charcoal text-xs">jianzhang-ai-win.zip</code>（免安装绿色压缩包，解压即用）</td>
+                </tr>
+                <tr>
+                  <td class="font-medium text-charcoal">数据存储</td>
+                  <td>本地 SQLite 持久化存储（无云端强制上传，财务数据隐私安全）</td>
+                </tr>
+                <tr>
+                  <td class="font-medium text-charcoal">适用人群</td>
+                  <td>独立财务人员、审计实习生与事务所从业者、财会专业学习者</td>
+                </tr>
+                <tr>
+                  <td class="font-medium text-charcoal">在线预览地址</td>
+                  <td>
+                    <a href="https://qinjiaying78-cloud.github.io/Finance-Workbench/" target="_blank" rel="noopener noreferrer" class="text-terracotta hover:text-terracottaHover underline underline-offset-4 break-all">
+                      https://qinjiaying78-cloud.github.io/Finance-Workbench/
+                    </a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 下载与安装指南 ==================== -->
+    <section id="download" class="no-print py-20 bg-warm/60 border-y border-borderWarm">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mx-auto text-center mb-12">
+          <span class="text-xs font-semibold uppercase tracking-widest text-terracotta">Download & Setup</span>
+          <h2 class="font-serif text-2xl sm:text-4xl font-bold text-charcoal mt-2 mb-4">下载与安装指南</h2>
+          <p class="text-sm sm:text-base text-muted">
+            免安装绿色压缩包，点击即可直接下载，无需繁琐配置，四步开启真实做账体验。
+          </p>
+        </div>
+
+        <!-- 主下载卡片 + 在线网页版预览 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-14">
+          <!-- Windows 直链下载主卡片（占2列） -->
+          <div class="md:col-span-2 bg-surface rounded-3xl p-7 sm:p-8 border border-borderWarm flex flex-col justify-between shadow-xs">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-xl bg-warm flex items-center justify-center text-charcoal">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M3 5.5L10.5 4.4V11.5H3V5.5ZM11.5 4.25L21 3V11.5H11.5V4.25ZM3 12.5H10.5V19.6L3 18.5V12.5ZM11.5 12.5H21V21L11.5 19.75V12.5Z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h3 class="font-serif text-xl font-bold text-charcoal">Windows 绿色免安装版</h3>
+                    <p class="text-xs text-muted font-mono mt-0.5">jianzhang-ai-win.zip</p>
+                  </div>
+                </div>
+                <span class="text-xs font-medium px-3 py-1 rounded-full bg-terracotta/12 text-terracotta">推荐 · 点击即下载</span>
+              </div>
+              <p class="text-sm text-muted leading-relaxed mb-6">
+                内置完整的本地运行环境与 SQLite 数据库支持，下载解压后双击主程序即可启动。不写入系统注册表，方便随身携带与备份账套文件。
+              </p>
+            </div>
+            <div>
+              <a
+                href="https://productionresultssa8.blob.core.windows.net/actions-results/35b9ad2a-82c0-4099-bf93-e33142ea71a2/workflow-job-run-737bb535-f39f-5d38-a6cd-9cfe0608d449/artifacts/78dcc7520a71cf909c0cab2765f608601b30d4c12cbdcfeac67a1f7f240d3a53.zip?rscd=attachment%3B+filename%3D%22jianzhang-ai-win.zip%22&rsct=application%2Fzip&se=2026-12-12T03%3A56%3A53Z&sig=KdjYEw1Y4EwoZBIo47B2LisLjkluexkvv%2FPpz239mJc%3D&ske=2026-12-12T06%3A42%3A57Z&skoid=ca7593d4-ee42-46cd-af88-8b886a2f84eb&sks=b&skt=2026-12-12T02%3A42%3A57Z&sktid=398a6654-997b-47e9-b12b-9515b896b4de&skv=2025-11-05&sp=r&spr=https&sr=b&st=2026-12-12T03%3A46%3A48Z&sv=2025-11-05"
+                download="jianzhang-ai-win.zip"
+                target="_blank"
+                rel="noopener noreferrer"
+                onclick="notifyDownload()"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-terracotta hover:bg-terracottaHover text-white text-sm font-medium shadow-sm transition-all active:scale-95"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+                </svg>
+                <span>立即下载 jianzhang-ai-win.zip</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- 在线网页版预览入口 -->
+          <div class="bg-surface rounded-3xl p-7 border border-borderWarm flex flex-col justify-between">
+            <div>
+              <div class="w-11 h-11 rounded-xl bg-warm flex items-center justify-center text-charcoal mb-5">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+                </svg>
+              </div>
+              <h3 class="font-serif text-xl font-semibold text-charcoal mb-2">在线网页版预览</h3>
+              <p class="text-sm text-muted leading-relaxed mb-6">
+                想在下载前先体验界面与交互布局？可直接打开 GitHub Pages 托管的在线预览版。
+              </p>
+            </div>
+            <a
+              href="https://qinjiaying78-cloud.github.io/Finance-Workbench/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-charcoal hover:bg-charcoal/90 text-white text-sm font-medium transition-colors"
+            >
+              <span>打开在线预览版</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- 四步快速上手指南 -->
+        <div class="mb-14">
+          <h3 class="font-serif text-xl font-semibold text-charcoal mb-6 text-center">四步快速上手指南</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div class="bg-surface rounded-2xl p-6 border border-borderWarm">
+              <span class="inline-block font-serif text-2xl font-bold text-terracotta mb-2">01</span>
+              <h4 class="font-semibold text-charcoal mb-1.5">下载压缩包</h4>
+              <p class="text-xs sm:text-sm text-muted leading-relaxed">点击上方按钮直接下载 <code class="text-charcoal">jianzhang-ai-win.zip</code> 到您的电脑。</p>
+            </div>
+            <div class="bg-surface rounded-2xl p-6 border border-borderWarm">
+              <span class="inline-block font-serif text-2xl font-bold text-terracotta mb-2">02</span>
+              <h4 class="font-semibold text-charcoal mb-1.5">右键解压</h4>
+              <p class="text-xs sm:text-sm text-muted leading-relaxed">将压缩包右键解压到本地任意固定文件夹（如 D:\JianZhangAI）。</p>
+            </div>
+            <div class="bg-surface rounded-2xl p-6 border border-borderWarm">
+              <span class="inline-block font-serif text-2xl font-bold text-terracotta mb-2">03</span>
+              <h4 class="font-semibold text-charcoal mb-1.5">双击运行</h4>
+              <p class="text-xs sm:text-sm text-muted leading-relaxed">打开解压后的目录，双击主程序或快捷方式即可自动启动本地服务。</p>
+            </div>
+            <div class="bg-surface rounded-2xl p-6 border border-borderWarm">
+              <span class="inline-block font-serif text-2xl font-bold text-terracotta mb-2">04</span>
+              <h4 class="font-semibold text-charcoal mb-1.5">建立真实账套</h4>
+              <p class="text-xs sm:text-sm text-muted leading-relaxed">进入工作台开始录凭证、核对账目与整理审计底稿，数据自动落盘。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 常见问题 FAQ 手风琴 -->
+        <div class="max-w-3xl mx-auto">
+          <h3 class="font-serif text-xl font-semibold text-charcoal mb-5 text-center">常见问题解答</h3>
+          <div class="space-y-3" id="faq-list">
+            <div class="faq-item bg-surface rounded-2xl border border-borderWarm overflow-hidden">
+              <button type="button" class="faq-toggle w-full px-6 py-4 text-left flex items-center justify-between gap-4 hover:bg-warm/40 transition-colors">
+                <span class="font-medium text-sm sm:text-base text-charcoal">日常记账是否需要联网？AI 试用额度如何获取？</span>
+                <svg class="faq-chevron w-5 h-5 text-muted shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              <div class="faq-content px-6">
+                <p class="pb-5 text-sm text-muted leading-relaxed">
+                  基础的凭证录入、账簿查询与本地对账完全支持离线使用。仅在使用 AI 智能辅助（如凭证自动解析、智能核对建议）时需要联网并消耗 AI 额度。现在提交产品功能建议或 App 名字建议，并在表单中填写您的简账 AI 账户名称，开发者核实后将直接向您的账户发放专属 AI 试用额度（无需任何复杂操作）。
+                </p>
+              </div>
+            </div>
+
+            <div class="faq-item bg-surface rounded-2xl border border-borderWarm overflow-hidden">
+              <button type="button" class="faq-toggle w-full px-6 py-4 text-left flex items-center justify-between gap-4 hover:bg-warm/40 transition-colors">
+                <span class="font-medium text-sm sm:text-base text-charcoal">我的账套和底稿数据保存在哪里？安全吗？</span>
+                <svg class="faq-chevron w-5 h-5 text-muted shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              <div class="faq-content px-6">
+                <p class="pb-5 text-sm text-muted leading-relaxed">
+                  所有财务凭证、账簿与底稿数据均保存在您本地解压目录的 SQLite 数据库文件中，不会在未经允许的情况下上传至第三方服务器。您也可以随时直接复制数据库文件进行离线备份。
+                </p>
+              </div>
+            </div>
+
+            <div class="faq-item bg-surface rounded-2xl border border-borderWarm overflow-hidden">
+              <button type="button" class="faq-toggle w-full px-6 py-4 text-left flex items-center justify-between gap-4 hover:bg-warm/40 transition-colors">
+                <span class="font-medium text-sm sm:text-base text-charcoal">日常记账是否需要联网？AI 功能如何计费？</span>
+                <svg class="faq-chevron w-5 h-5 text-muted shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              <div class="faq-content px-6">
+                <p class="pb-5 text-sm text-muted leading-relaxed">
+                  基础的凭证录入、账簿查询与本地对账完全支持离线使用。仅在使用 AI 智能辅助（如凭证自动解析、智能核对建议）时需要联网并消耗 Token 额度。现在提交产品建议或 App 命名建议，即可找作者免费领取专属 Token 兑换码！
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. 用户建议与调查报告输出系统 ==================== -->
+    <section id="feedback" class="py-20">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- 标题与激励横幅 -->
+        <div class="no-print text-center max-w-3xl mx-auto mb-10">
+          <span class="text-xs font-semibold uppercase tracking-widest text-terracotta">Feedback & Survey Report</span>
+          <h2 class="font-serif text-2xl sm:text-4xl font-bold text-charcoal mt-2 mb-4">用户建议与调查报告输出</h2>
+          <div class="mt-5 p-4 sm:p-5 rounded-2xl bg-terracotta/10 border border-terracotta/25 text-left sm:text-center flex flex-col sm:flex-row items-start sm:items-center justify-center gap-3">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-terracotta text-white shrink-0 text-sm font-bold">礼</span>
+            <p class="text-sm text-charcoal leading-relaxed">
+              <strong class="font-semibold">账户直充福利：</strong>欢迎为我们提供<strong class="text-terracotta">「功能建议」</strong>或<strong class="text-terracotta">「App 名字建议」</strong>！只需在下方表格中准确填写您的<strong class="text-charcoal">简账 AI 账户名称</strong>，开发者核实报告后将直接为该账户发放专属 AI 试用额度。
+            </p>
+          </div>
+        </div>
+
+        <!-- 标签页切换 -->
+        <div class="no-print flex justify-center mb-8">
+          <div class="inline-flex p-1 rounded-full bg-warm border border-borderWarm">
+            <button id="tab-survey-btn" type="button" onclick="switchFeedbackTab('survey')" class="px-5 py-2 rounded-full text-sm font-medium bg-surface text-charcoal shadow-xs transition-all">
+              填写调研与生成报告
+            </button>
+            <button id="tab-history-btn" type="button" onclick="switchFeedbackTab('history')" class="px-5 py-2 rounded-full text-sm font-medium text-muted hover:text-charcoal transition-all flex items-center gap-2">
+              <span>历史报告与批量汇总</span>
+              <span id="history-count-badge" class="px-2 py-0.5 text-xs rounded-full bg-terracotta/15 text-terracotta font-semibold">0</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ===== Tab 1: 调研表单与报告预览 ===== -->
+        <div id="panel-survey">
+          <form id="survey-form" class="no-print bg-surface rounded-3xl p-6 sm:p-10 border border-borderWarm shadow-xs space-y-9">
+
+            <!-- 基础信息区块 -->
+            <div class="space-y-6">
+              <div class="flex items-center gap-2.5 pb-2 border-b border-borderWarm">
+                <span class="w-1.5 h-5 rounded-full bg-terracotta"></span>
+                <h3 class="font-serif text-lg font-semibold text-charcoal">账户与基本信息</h3>
+              </div>
+
+              <!-- 简账 AI 账户名称（必填，醒目置顶） -->
+              <div class="p-4 sm:p-5 rounded-2xl bg-terracotta/8 border border-terracotta/25">
+                <label for="f-account" class="block text-sm font-semibold text-charcoal mb-2">
+                  简账 AI 账户名称 <span class="text-terracotta">*</span>
+                  <span class="ml-2 text-xs font-normal px-2 py-0.5 rounded-full bg-terracotta/15 text-terracotta">用于直接发放 AI 试用额度</span>
+                </label>
+                <input id="f-account" type="text" required placeholder="请准确输入您的简账 AI 登录账户名（例如：zhangsan_acc 或注册邮箱/手机号）" class="w-full px-4 py-3 rounded-xl bg-surface border border-terracotta/30 text-sm text-charcoal focus:outline-none focus:border-terracotta focus:ring-2 focus:ring-terracotta/20 transition-all" />
+                <p class="mt-2 text-xs text-muted leading-relaxed">
+                  请准确填写您的简账 AI 账户名称，我们将直接根据此账户名称为您发放 AI 试用额度，无需任何额外操作。
+                </p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                  <label for="f-nickname" class="block text-sm font-medium text-charcoal mb-2">
+                    您的称呼 / 昵称 <span class="text-xs text-muted font-normal">（选填）</span>
+                  </label>
+                  <input id="f-nickname" type="text" placeholder="例如：林会计 / 匿名用户" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-borderWarm text-sm text-charcoal focus:outline-none focus:border-terracotta focus:ring-2 focus:ring-terracotta/15 transition-all" />
+                </div>
+
+                <!-- 整体满意度星级评分 -->
+                <div>
+                  <label class="block text-sm font-medium text-charcoal mb-2">
+                    综合体验评分 <span class="text-terracotta">*</span>
+                  </label>
+                  <div class="flex items-center gap-1.5 h-[42px]" id="star-rating-group" role="radiogroup" aria-label="综合体验评分">
+              <!-- 职业 / 身份 -->
+              <div>
+                <label class="block text-sm font-medium text-charcoal mb-2.5">您的使用身份</label>
+                <div class="flex flex-wrap gap-2.5">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="userRole" value="财务从业者" checked class="peer sr-only" />
+                    <span class="inline-block px-4 py-2 rounded-full text-sm border border-borderWarm bg-cream text-muted peer-checked:bg-charcoal peer-checked:text-white peer-checked:border-charcoal transition-all">财务从业者</span>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="userRole" value="审计人员" class="peer sr-only" />
+                    <span class="inline-block px-4 py-2 rounded-full text-sm border border-borderWarm bg-cream text-muted peer-checked:bg-charcoal peer-checked:text-white peer-checked:border-charcoal transition-all">审计人员</span>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="userRole" value="会计专业学生" class="peer sr-only" />
+                    <span class="inline-block px-4 py-2 rounded-full text-sm border border-borderWarm bg-cream text-muted peer-checked:bg-charcoal peer-checked:text-white peer-checked:border-charcoal transition-all">会计专业学生</span>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="userRole" value="个人记账用户" class="peer sr-only" />
+                    <span class="inline-block px-4 py-2 rounded-full text-sm border border-borderWarm bg-cream text-muted peer-checked:bg-charcoal peer-checked:text-white peer-checked:border-charcoal transition-all">个人记账用户</span>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="userRole" value="其他" class="peer sr-only" />
+                    <span class="inline-block px-4 py-2 rounded-full text-sm border border-borderWarm bg-cream text-muted peer-checked:bg-charcoal peer-checked:text-white peer-checked:border-charcoal transition-all">其他</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- NPS 推荐意愿滑块 -->
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <label for="f-nps" class="text-sm font-medium text-charcoal">
+                    您有多大意愿将「简账 AI」推荐给身边的财务或审计同行？（NPS 推荐意愿）
+                  </label>
+                  <span id="nps-value-display" class="px-3 py-1 rounded-full bg-terracotta/15 text-terracotta font-semibold text-sm">9 / 10 分</span>
+                </div>
+                <input id="f-nps" type="range" min="0" max="10" value="9" class="w-full" />
+                <div class="flex justify-between text-xs text-muted mt-1.5">
+                  <span>0 分（完全不推荐）</span>
+                  <span>5 分（中立）</span>
+                  <span>10 分（极力推荐）</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- ==================== 模块一：功能建议（重点突出） ==================== -->
+            <div class="p-6 sm:p-7 rounded-2xl bg-cream/70 border border-borderWarm space-y-5">
+              <div class="flex items-center justify-between gap-2 pb-2 border-b border-borderWarm">
+                <div class="flex items-center gap-2.5">
+                  <span class="px-2.5 py-0.5 rounded-md bg-terracotta text-white text-xs font-semibold">模块一</span>
+                  <h3 class="font-serif text-lg font-bold text-charcoal">功能建议</h3>
+                </div>
+                <span class="text-xs text-muted">帮助我们打磨核心做账与审计体验</span>
+              </div>
+
+              <!-- 多选功能方向标签 -->
+              <div>
+                <label class="block text-sm font-medium text-charcoal mb-3">期待新增或优化的功能方向（可多选）</label>
+                <div class="flex flex-wrap gap-2.5">
+                  <label class="cursor-pointer">
+                    <input type="checkbox" name="featureTags" value="智能凭证录入" class="peer sr-only" />
+                    <span class="inline-block px-3.5 py-2 rounded-xl text-sm border border-borderWarm bg-surface text-charcoal peer-checked:bg-terracotta peer-checked:text-white peer-checked:border-terracotta transition-all">智能凭证录入</span>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="checkbox" name="featureTags" value="自动银行对账" class="peer sr-only" />
+                    <span class="inline-block px-3.5 py-2 rounded-xl text-sm border border-borderWarm bg-surface text-charcoal peer-checked:bg-terracotta peer-checked:text-white peer-checked:border-terracotta transition-all">自动银行对账</span>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="checkbox" name="featureTags" value="审计底稿导出" class="peer sr-only" />
+                    <span class="inline-block px-3.5 py-2 rounded-xl text-sm border border-borderWarm bg-surface text-charcoal peer-checked:bg-terracotta peer-checked:text-white peer-checked:border-terracotta transition-all">审计底稿导出</span>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="checkbox" name="featureTags" value="盘点辅助" class="peer sr-only" />
+                    <span class="inline-block px-3.5 py-2 rounded-xl text-sm border border-borderWarm bg-surface text-charcoal peer-checked:bg-terracotta peer-checked:text-white peer-checked:border-terracotta transition-all">盘点辅助</span>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="checkbox" name="featureTags" value="多账套管理" class="peer sr-only" />
+                    <span class="inline-block px-3.5 py-2 rounded-xl text-sm border border-borderWarm bg-surface text-charcoal peer-checked:bg-terracotta peer-checked:text-white peer-checked:border-terracotta transition-all">多账套管理</span>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="checkbox" name="featureTags" value="报表可视化" class="peer sr-only" />
+                    <span class="inline-block px-3.5 py-2 rounded-xl text-sm border border-borderWarm bg-surface text-charcoal peer-checked:bg-terracotta peer-checked:text-white peer-checked:border-terracotta transition-all">报表可视化</span>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="checkbox" name="featureTags" value="AI 问答与查账" class="peer sr-only" />
+                    <span class="inline-block px-3.5 py-2 rounded-xl text-sm border border-borderWarm bg-surface text-charcoal peer-checked:bg-terracotta peer-checked:text-white peer-checked:border-terracotta transition-all">AI 问答与查账</span>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="checkbox" name="featureTags" value="界面与交互优化" class="peer sr-only" />
+                    <span class="inline-block px-3.5 py-2 rounded-xl text-sm border border-borderWarm bg-surface text-charcoal peer-checked:bg-terracotta peer-checked:text-white peer-checked:border-terracotta transition-all">界面与交互优化</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- 详细功能建议（必填） -->
+              <div>
+                <label for="f-feature-details" class="block text-sm font-medium text-charcoal mb-2">
+                  详细功能建议与使用痛点 <span class="text-terracotta">*</span>
+                </label>
+                <textarea id="f-feature-details" rows="4" required placeholder="请描述您在日常做账、对账、盘点或整理审计底稿时遇到的具体痛点，以及希望简账 AI 如何帮您解决..." class="w-full px-4 py-3 rounded-xl bg-surface border border-borderWarm text-sm text-charcoal leading-relaxed focus:outline-none focus:border-terracotta focus:ring-2 focus:ring-terracotta/15 transition-all"></textarea>
+              </div>
+            </div>
+
+            <!-- ==================== 模块二：App 名字建议（重点突出） ==================== -->
+            <div class="p-6 sm:p-7 rounded-2xl bg-cream/70 border border-borderWarm space-y-5">
+              <div class="flex items-center justify-between gap-2 pb-2 border-b border-borderWarm">
+                <div class="flex items-center gap-2.5">
+                  <span class="px-2.5 py-0.5 rounded-md bg-charcoal text-white text-xs font-semibold">模块二</span>
+                  <h3 class="font-serif text-lg font-bold text-charcoal">App 名字建议</h3>
+                </div>
+                <span class="text-xs text-muted">为软件起一个更有辨识度与专业感的名字</span>
+              </div>
+
+              <!-- 对当前名字的态度 -->
+              <div>
+                <label class="block text-sm font-medium text-charcoal mb-2.5">您对当前名称「简账 AI」的态度</label>
+                <div class="space-y-2.5">
+                  <label class="flex items-center gap-3 p-3 rounded-xl bg-surface border border-borderWarm cursor-pointer hover:border-terracotta/50 transition-colors">
+                    <input type="radio" name="nameAttitude" value="很喜欢，建议保留" checked class="w-4 h-4 accent-terracotta" />
+                    <span class="text-sm text-charcoal">很喜欢，建议保留</span>
+                  </label>
+                  <label class="flex items-center gap-3 p-3 rounded-xl bg-surface border border-borderWarm cursor-pointer hover:border-terracotta/50 transition-colors">
+                    <input type="radio" name="nameAttitude" value="还可以，但有更好的名字" class="w-4 h-4 accent-terracotta" />
+                    <span class="text-sm text-charcoal">还可以，但有更好的名字</span>
+                  </label>
+                  <label class="flex items-center gap-3 p-3 rounded-xl bg-surface border border-borderWarm cursor-pointer hover:border-terracotta/50 transition-colors">
+                    <input type="radio" name="nameAttitude" value="建议更换更有辨识度的名字" class="w-4 h-4 accent-terracotta" />
+                    <span class="text-sm text-charcoal">建议更换更有辨识度的名字</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- 建议的新 App 名称 -->
+              <div>
+                <label for="f-app-name" class="block text-sm font-medium text-charcoal mb-2">
+                  您建议的新 App 名称
+                </label>
+                <input id="f-app-name" type="text" placeholder="例如：轻账、审易、账策 AI（如果觉得“简账 AI”很好也可以直接填写“保留原名”）" class="w-full px-4 py-2.5 rounded-xl bg-surface border border-borderWarm text-sm text-charcoal focus:outline-none focus:border-terracotta focus:ring-2 focus:ring-terracotta/15 transition-all" />
+              </div>
+
+              <!-- 命名灵感或理由 -->
+              <div>
+                <label for="f-name-reason" class="block text-sm font-medium text-charcoal mb-2">
+                  命名灵感或理由 <span class="text-xs text-muted font-normal">（选填）</span>
+                </label>
+                <textarea id="f-name-reason" rows="3" placeholder="说明为什么推荐这个名字，例如寓意、专业感、朗朗上口程度或英文名搭配..." class="w-full px-4 py-3 rounded-xl bg-surface border border-borderWarm text-sm text-charcoal leading-relaxed focus:outline-none focus:border-terracotta focus:ring-2 focus:ring-terracotta/15 transition-all"></textarea>
+              </div>
+            </div>
+
+            <!-- 提交按钮 -->
+            <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-borderWarm">
+              <p class="text-xs text-muted">
+                提交后将在浏览器本地生成正式《用户调研与建议报告》，您可一键发送给开发者，核实后将直接向您填写的账户发放 AI 试用额度。
+              </p>
+              <button type="submit" class="w-full sm:w-auto px-8 py-3.5 rounded-full bg-terracotta hover:bg-terracottaHover text-white font-medium text-sm sm:text-base shadow-sm transition-all active:scale-95 flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span>生成正式调查报告</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- ===== 正式调查报告预览区 ===== -->
+          <div id="report-preview-container" class="hidden mt-10">
+            <!-- 4 个导出操作按钮 -->
+            <div class="no-print flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+                <span class="text-sm font-semibold text-charcoal">正式调查报告已生成：</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button type="button" onclick="downloadCurrentReport('md')" class="px-4 py-2 rounded-xl bg-charcoal hover:bg-charcoal/90 text-white text-xs sm:text-sm font-medium transition-colors">
+                  下载 Markdown (.md)
+                </button>
+                <button type="button" onclick="downloadCurrentReport('txt')" class="px-4 py-2 rounded-xl bg-surface hover:bg-warm text-charcoal border border-borderWarm text-xs sm:text-sm font-medium transition-colors">
+                  下载纯文本 (.txt)
+                </button>
+                <button type="button" onclick="copyCurrentReport()" class="px-4 py-2 rounded-xl bg-surface hover:bg-warm text-charcoal border border-borderWarm text-xs sm:text-sm font-medium transition-colors">
+                  一键复制完整报告
+                </button>
+                <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-terracotta/15 hover:bg-terracotta/25 text-terracotta text-xs sm:text-sm font-medium transition-colors">
+                  打印 / 导出 PDF
+                </button>
+              </div>
+            </div>
+
+            <!-- 正式可打印报告卡片 -->
+            <article id="report-printable-area" class="bg-surface rounded-3xl p-7 sm:p-12 border border-borderWarm shadow-xs">
+              <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b-2 border-charcoal mb-6">
+                <div>
+                  <p class="text-xs uppercase tracking-widest text-muted mb-1">JianZhang AI · User Survey Report</p>
+                  <h3 class="font-serif text-2xl sm:text-3xl font-bold text-charcoal">简账 AI · 用户调研与建议报告</h3>
+                </div>
+                <div class="text-left sm:text-right text-xs text-muted space-y-1">
+                  <p>报告编号：<strong id="r-id" class="font-mono text-charcoal">-</strong></p>
+                  <p>提交时间：<span id="r-date">-</span></p>
+                </div>
+              </div>
+
+              <!-- 顶部显著标注：待发放 AI 试用额度的账户名称 -->
+              <div class="mb-7 p-4 rounded-2xl bg-terracotta/8 border border-terracotta/25 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-muted uppercase tracking-wider">待发放 AI 试用额度的账户名称</span>
+                <strong id="r-account-highlight" class="font-mono text-base sm:text-lg text-charcoal font-bold">-</strong>
+              </div>
+
+              <!-- 受访者背景与评分三线表 -->
+              <div class="mb-8 overflow-x-auto">
+                <table class="three-line-table">
+                  <thead>
+                    <tr>
+                      <th class="w-1/3">调研维度</th>
+                      <th>反馈数据</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="font-medium text-charcoal">简账 AI 账户名称</td>
+                      <td id="r-account" class="font-mono font-semibold text-charcoal">-</td>
+                    </tr>
+                    <tr>
+                      <td class="font-medium text-charcoal">受访者称呼</td>
+                      <td id="r-nickname">-</td>
+                    </tr>
+                    <tr>
+                      <td class="font-medium text-charcoal">使用身份</td>
+                      <td id="r-role">-</td>
+                    </tr>
+                    <tr>
+                      <td class="font-medium text-charcoal">综合体验评分</td>
+                      <td id="r-rating">-</td>
+                    </tr>
+                    <tr>
+                      <td class="font-medium text-charcoal">净推荐值（NPS 意愿）</td>
+                      <td id="r-nps">-</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- 两大核心建议展示 -->
+              <div class="space-y-7">
+                <div>
+                  <h4 class="font-serif text-base font-bold text-charcoal mb-3">一、功能建议汇总</h4>
+                  <div class="bg-cream p-5 rounded-2xl border border-borderWarm space-y-3 text-sm">
+                    <p class="text-muted"><strong class="text-charcoal">重点关注方向：</strong><span id="r-feature-tags">-</span></p>
+                    <div>
+                      <p class="font-medium text-charcoal mb-1">详细建议与使用痛点：</p>
+                      <div id="r-feature-details" class="text-charcoal leading-relaxed whitespace-pre-wrap">-</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <h4 class="font-serif text-base font-bold text-charcoal mb-3">二、App 名字建议与命名理由</h4>
+                  <div class="bg-cream p-5 rounded-2xl border border-borderWarm space-y-2.5 text-sm">
+                    <p class="text-muted"><strong class="text-charcoal">对「简账 AI」的态度：</strong><span id="r-name-attitude">-</span></p>
+                    <p class="text-muted"><strong class="text-charcoal">建议的新 App 名称：</strong><span id="r-app-name" class="font-semibold text-charcoal">-</span></p>
+                    <div>
+                      <p class="font-medium text-charcoal mb-1">命名灵感或理由：</p>
+                      <div id="r-name-reason" class="text-charcoal leading-relaxed whitespace-pre-wrap">-</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 报告页脚 -->
+              <div class="mt-10 pt-5 border-t border-borderWarm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-muted">
+                <span>本报告由简账 AI 官方网站自动生成，开发者将根据表格中填写的账户名称直接发放 AI 试用额度。</span>
+                <span>开发者接收邮箱：qinjiaying78@gmail.com</span>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- ===== Tab 2: 历史报告与批量汇总 ===== -->
+        <div id="panel-history" class="hidden no-print">
+          <div class="bg-surface rounded-3xl p-6 sm:p-8 border border-borderWarm shadow-xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+              <div>
+                <h3 class="font-serif text-xl font-semibold text-charcoal">历史报告与批量汇总</h3>
+                <p class="text-xs sm:text-sm text-muted mt-1">查看本地保存的所有调研记录，支持单条查看、删除或一键导出汇总报告。</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button type="button" onclick="exportAllReports('md')" class="px-4 py-2 rounded-xl bg-charcoal hover:bg-charcoal/90 text-white text-xs sm:text-sm font-medium transition-colors">
+                  导出汇总 Markdown (.md)
+                </button>
+                <button type="button" onclick="exportAllReports('csv')" class="px-4 py-2 rounded-xl bg-surface hover:bg-warm text-charcoal border border-borderWarm text-xs sm:text-sm font-medium transition-colors">
+                  导出 CSV 表格 (.csv)
+                </button>
+              </div>
+            </div>
+
+            <!-- 历史列表三线表 -->
+            <div id="history-table-wrapper" class="overflow-x-auto">
+              <table class="three-line-table">
+                <thead>
+                  <tr>
+                    <th>报告编号</th>
+                    <th>账户名称</th>
+                    <th>功能建议摘要</th>
+                    <th>建议 App 名</th>
+                    <th>评分</th>
+                    <th>时间</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="history-table-body">
+                  <!-- 动态渲染 -->
+                </tbody>
+              </table>
+            </div>
+    <!-- ==================== 6. 专属 AI 试用额度发放指引模块 ==================== -->
+    <section id="claim-token" class="no-print py-20 bg-warm/70 border-t border-borderWarm">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div id="claim-card" class="bg-surface rounded-3xl p-7 sm:p-12 border border-borderWarm shadow-xs transition-all">
+          <div class="max-w-2xl mb-8">
+            <span class="text-xs font-semibold uppercase tracking-widest text-terracotta">Direct AI Trial Quota</span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-charcoal mt-2 mb-3">专属 AI 试用额度直接发放说明</h2>
+            <p class="text-sm sm:text-base text-muted leading-relaxed">
+              无需任何繁琐流程！凡是认真提交「功能建议」或「App 名字建议」的用户，开发者将直接根据您在调研表格中填写的<strong class="text-charcoal">简账 AI 账户名称</strong>，为您向该账户发放专属 AI 试用额度。
+            </p>
+          </div>
+
+          <!-- 3 步直充流程 -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+            <div class="p-4 rounded-2xl bg-cream border border-borderWarm">
+              <span class="inline-block font-serif text-lg font-bold text-terracotta mb-1">01</span>
+              <h4 class="text-sm font-semibold text-charcoal mb-1">填写账户名称并提交</h4>
+              <p class="text-xs text-muted leading-relaxed">在上方调研表格中准确填写您的简账 AI 账户名称与建议内容。</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-cream border border-borderWarm">
+              <span class="inline-block font-serif text-lg font-bold text-terracotta mb-1">02</span>
+              <h4 class="text-sm font-semibold text-charcoal mb-1">发送报告至开发者邮箱</h4>
+              <p class="text-xs text-muted leading-relaxed">点击下方按钮，将自动生成的调研报告发送至 <code class="text-charcoal">qinjiaying78@gmail.com</code>。</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-cream border border-borderWarm">
+              <span class="inline-block font-serif text-lg font-bold text-terracotta mb-1">03</span>
+              <h4 class="text-sm font-semibold text-charcoal mb-1">核实后自动发放至账户</h4>
+              <p class="text-xs text-muted leading-relaxed">开发者核实建议后，将直接向您填写的账户发放 AI 试用额度，自动到账。</p>
+            </div>
+          </div>
+
+          <!-- 刚提交完报告时自动高亮展示账户名称与报告编号 -->
+          <div id="active-feedback-banner" class="hidden mb-8 p-4 sm:p-5 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </span>
+              <div>
+                <p class="text-sm font-semibold text-emerald-950">您的调研报告已生成，请发送邮件以完成 AI 试用额度发放！</p>
+                <p class="text-xs text-emerald-800 mt-0.5">
+                  待发放账户：<strong id="claim-account-name" class="font-mono"></strong>
+                  <span class="mx-2 text-emerald-400">|</span>
+                  报告编号：<strong id="claim-feedback-id" class="font-mono"></strong>
+                </p>
+              </div>
+            </div>
+            <button type="button" onclick="copyTextValue(currentReport ? `账户：${currentReport.accountName} / 报告编号：${currentReport.id}` : '', '账户名称与报告编号已复制')" class="px-3.5 py-1.5 rounded-lg bg-white border border-emerald-200 text-emerald-900 text-xs font-medium hover:bg-emerald-100 transition-colors shrink-0">
+              复制账户与编号
+            </button>
+          </div>
+
+          <!-- 联系开发者与操作按钮 -->
+          <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 items-center pt-6 border-t border-borderWarm">
+            <div class="lg:col-span-3 space-y-4">
+              <div class="flex flex-wrap items-center gap-3">
+                <span class="text-sm text-muted">开发者接收邮箱：</span>
+                <code class="px-3 py-1.5 rounded-lg bg-warm text-charcoal font-mono text-sm font-medium border border-borderWarm">qinjiaying78@gmail.com</code>
+              </div>
+              <div class="flex flex-wrap items-center gap-3">
+                <button type="button" onclick="copyTextValue('qinjiaying78@gmail.com', '开发者邮箱已复制到剪贴板')" class="px-5 py-2.5 rounded-full bg-surface hover:bg-warm text-charcoal border border-borderWarm text-sm font-medium transition-colors flex items-center gap-2">
+                  <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                  <span>一键复制开发者邮箱</span>
+                </button>
+                <a id="mailto-btn" href="mailto:qinjiaying78@gmail.com?subject=%5B%E7%AE%80%E8%B4%A6AI%E5%BB%BA%E8%AE%AE%E5%8F%8D%E9%A6%88%5D%20%E7%94%B3%E8%AF%B7AI%E8%AF%95%E7%94%A8%E9%A2%9D%E5%BA%A6" class="px-6 py-2.5 rounded-full bg-terracotta hover:bg-terracottaHover text-white text-sm font-medium shadow-sm transition-all flex items-center gap-2">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                  <span>发送报告申请发放 AI 额度</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- 账户直充权益说明卡 -->
+            <div class="lg:col-span-2 p-5 rounded-2xl bg-charcoal text-cream">
+              <div class="text-[11px] uppercase tracking-widest text-cream/60 mb-1">Account Direct Issuance</div>
+              <div class="font-serif text-base font-semibold mb-2">按账户名称直接发放</div>
+              <p class="text-xs text-cream/80 leading-relaxed">
+                开发者收到您的调研报告后，将直接核对您在表格中填写的<strong class="text-terracotta">简账 AI 账户名称</strong>，并将专属 AI 试用额度直接充入该账户，登录软件即可使用。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 7. 极简页脚 ==================== -->
+  <footer class="no-print bg-cream border-t border-borderWarm py-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-muted">
+      <span>© 2026 简账 AI · 真实财务与审计工作台</span>
+      <a href="mailto:qinjiaying78@gmail.com" class="hover:text-charcoal transition-colors">
+        联系邮箱：qinjiaying78@gmail.com
+      </a>
+    </div>
+  </footer>
+
+  <!-- ==================== 全局 Toast 轻提示 ==================== -->
+  <div id="toast-container" class="no-print fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== 核心交互脚本 ==================== -->
+  <script>
+    const STORAGE_KEY = 'jianzhang_ai_survey_records_v2';
+    const AUTHOR_EMAIL = 'qinjiaying78@gmail.com';
+
+    let currentReport = null;
+    let feedbackRecords = [];
+
+    const RATING_LABELS = {
+      1: '1 分 · 很不满意',
+      2: '2 分 · 不太满意',
+      3: '3 分 · 一般',
+      4: '4 分 · 比较满意',
+      5: '5 分 · 非常满意',
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadRecordsFromStorage();
+      initMobileMenu();
+      initFaqAccordion();
+      initStarRating();
+      initNpsSlider();
+      initSurveyForm();
+      renderHistoryTable();
+    });
+
+    // 下载轻量 Toast 提示（不阻挡原生 <a> 下载）
+    function notifyDownload() {
+      showToast('已开始下载 jianzhang-ai-win.zip');
+    }
+
+    // ---------- 移动端菜单 ----------
+    function initMobileMenu() {
+      const btn = document.getElementById('mobile-menu-btn');
+      const menu = document.getElementById('mobile-menu');
+      const links = document.querySelectorAll('.mobile-nav-link');
+
+      btn.addEventListener('click', () => menu.classList.toggle('hidden'));
+      links.forEach((link) => link.addEventListener('click', () => menu.classList.add('hidden')));
+    }
+
+    // ---------- FAQ 手风琴 ----------
+    function initFaqAccordion() {
+      document.querySelectorAll('.faq-toggle').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = btn.closest('.faq-item');
+          const isOpen = item.classList.contains('open');
+          document.querySelectorAll('.faq-item').forEach((el) => el.classList.remove('open'));
+          if (!isOpen) item.classList.add('open');
+        });
+      });
+    }
+
+    // ---------- 星级评分与 NPS 滑块 ----------
+    function initStarRating() {
+      const buttons = document.querySelectorAll('.star-btn');
+      const hiddenInput = document.getElementById('f-rating');
+      const label = document.getElementById('star-rating-text');
+
+      function updateStars(val) {
+        hiddenInput.value = val;
+        label.textContent = RATING_LABELS[val];
+        buttons.forEach((btn) => {
+          const starVal = Number(btn.dataset.star);
+          btn.classList.toggle('text-terracotta', starVal <= val);
+          btn.classList.toggle('text-borderWarm', starVal > val);
+        });
+      }
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => updateStars(Number(btn.dataset.star)));
+      });
+      updateStars(5);
+    }
+
+    function initNpsSlider() {
+      const slider = document.getElementById('f-nps');
+      const display = document.getElementById('nps-value-display');
+      slider.addEventListener('input', () => {
+        display.textContent = `${slider.value} / 10 分`;
+      });
+    }
+
+    // ---------- 报告编号与时间 ----------
+    function generateFeedbackId() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      return `FB-${y}${m}${d}-${rand}`;
+    }
+
+    function formatDateTime(dateObj) {
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())} ${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}:${pad(dateObj.getSeconds())}`;
+    }
+
+    // ---------- 表单提交与报告生成 ----------
+    function initSurveyForm() {
+      const form = document.getElementById('survey-form');
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const accountName = document.getElementById('f-account').value.trim();
+        const nickname = document.getElementById('f-nickname').value.trim() || '匿名用户';
+        const roleEl = document.querySelector('input[name="userRole"]:checked');
+        const userRole = roleEl ? roleEl.value : '财务从业者';
+        const rating = Number(document.getElementById('f-rating').value);
+        const nps = Number(document.getElementById('f-nps').value);
+
+        const featureTags = Array.from(document.querySelectorAll('input[name="featureTags"]:checked')).map((el) => el.value);
+        const featureDetails = document.getElementById('f-feature-details').value.trim();
+
+        const nameAttitudeEl = document.querySelector('input[name="nameAttitude"]:checked');
+        const nameAttitude = nameAttitudeEl ? nameAttitudeEl.value : '很喜欢，建议保留';
+        const appName = document.getElementById('f-app-name').value.trim() || '保留原名（简账 AI）';
+        const nameReason = document.getElementById('f-name-reason').value.trim() || '未填写补充理由';
+
+        if (!accountName) {
+          showToast('请准确填写您的简账 AI 账户名称', 'error');
+          document.getElementById('f-account').focus();
+          return;
+        }
+
+        if (!featureDetails) {
+          showToast('请填写详细功能建议与使用痛点', 'error');
+          return;
+        }
+
+        const record = {
+          id: generateFeedbackId(),
+          createdAt: formatDateTime(new Date()),
+          accountName,
+          nickname,
+          userRole,
+          rating,
+          nps,
+          featureTags: featureTags.length > 0 ? featureTags : ['未勾选特定标签'],
+          featureDetails,
+          nameAttitude,
+          appName,
+          nameReason,
+        };
+
+        currentReport = record;
+        feedbackRecords.unshift(record);
+        saveRecordsToStorage();
+        renderReportPreview(record);
+        renderHistoryTable();
+        updateClaimTokenSection(record);
+
+        showToast(`正式调查报告 ${record.id} 已生成！`);
+        document.getElementById('report-preview-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+
+    function renderReportPreview(record) {
+      const accountText = record.accountName || '未填写';
+      document.getElementById('r-id').textContent = record.id;
+      document.getElementById('r-date').textContent = record.createdAt;
+      document.getElementById('r-account-highlight').textContent = accountText;
+      document.getElementById('r-account').textContent = accountText;
+      document.getElementById('r-nickname').textContent = record.nickname;
+      document.getElementById('r-role').textContent = record.userRole;
+      document.getElementById('r-rating').textContent = `${'★'.repeat(record.rating)}${'☆'.repeat(5 - record.rating)}（${record.rating} / 5 分）`;
+      document.getElementById('r-nps').textContent = `${record.nps} / 10 分`;
+      document.getElementById('r-feature-tags').textContent = record.featureTags.join('、');
+      document.getElementById('r-feature-details').textContent = record.featureDetails;
+      document.getElementById('r-name-attitude').textContent = record.nameAttitude;
+      document.getElementById('r-app-name').textContent = record.appName;
+      document.getElementById('r-name-reason').textContent = record.nameReason;
+
+      document.getElementById('report-preview-container').classList.remove('hidden');
+    }
+
+    function updateClaimTokenSection(record) {
+      const banner = document.getElementById('active-feedback-banner');
+      const accountSpan = document.getElementById('claim-account-name');
+      const idSpan = document.getElementById('claim-feedback-id');
+      const mailtoBtn = document.getElementById('mailto-btn');
+      const claimCard = document.getElementById('claim-card');
+      const accountText = record.accountName || '未填写';
+
+      accountSpan.textContent = accountText;
+      idSpan.textContent = record.id;
+      banner.classList.remove('hidden');
+      claimCard.classList.add('ring-2', 'ring-terracotta/30');
+
+      const subject = encodeURIComponent(`[简账AI建议反馈] 账户：${accountText} - 申请AI试用额度`);
+      const body = encodeURIComponent(
+        `您好！我已填写简账 AI 的用户调研并生成报告，以下为报告摘要：\n\n` +
+        `待发放 AI 试用额度的账户名称：${accountText}\n` +
+        `报告编号：${record.id}\n` +
+        `受访者：${record.nickname}（${record.userRole}）\n` +
+        `综合体验 / NPS：${record.rating}/5 分，推荐意愿 ${record.nps}/10 分\n\n` +
+        `【一、功能建议】\n` +
+        `关注方向：${record.featureTags.join('、')}\n` +
+        `详细建议：${record.featureDetails}\n\n` +
+        `【二、App 名字建议】\n` +
+        `对原名态度：${record.nameAttitude}\n` +
+        `建议名称：${record.appName}\n` +
+        `命名理由：${record.nameReason}\n\n` +
+        `请核实后直接向我的账户（${accountText}）发放专属 AI 试用额度，祝简账 AI 越来越好！`
+      );
+      mailtoBtn.href = `mailto:${AUTHOR_EMAIL}?subject=${subject}&body=${body}`;
+    }
+
+    // ---------- 报告格式化与导出 ----------
+    function buildReportMarkdown(record) {
+      const accountText = record.accountName || '未填写';
+      return [
+        `# 简账 AI（JianZhang AI）· 用户调研与建议报告`,
+        ``,
+        `- **待发放 AI 试用额度的账户名称**：\`${accountText}\``,
+        `- **报告编号**：${record.id}`,
+        `- **提交时间**：${record.createdAt}`,
+        ``,
+        `## 基础信息与评分`,
+        ``,
+        `| 调研维度 | 反馈数据 |`,
+        `| :--- | :--- |`,
+        `| 简账 AI 账户名称 | ${accountText} |`,
+        `| 受访者称呼 | ${record.nickname} |`,
+        `| 使用身份 | ${record.userRole} |`,
+        `| 综合体验评分 | ${record.rating} / 5 分 |`,
+        `| 推荐意愿 (NPS) | ${record.nps} / 10 分 |`,
+        ``,
+        `## 一、功能建议汇总`,
+        ``,
+        `- **重点关注方向**：${record.featureTags.join('、')}`,
+        `- **详细建议与使用痛点**：`,
+        ``,
+        `${record.featureDetails}`,
+        ``,
+        `## 二、App 名字建议与命名理由`,
+        ``,
+        `- **对「简账 AI」的态度**：${record.nameAttitude}`,
+        `- **建议的新 App 名称**：${record.appName}`,
+        `- **命名灵感或理由**：${record.nameReason}`,
+        ``,
+        `---`,
+        `*本报告由简账 AI 官方网站自动生成，发送至 ${AUTHOR_EMAIL} 后开发者将根据填写的账户名称直接发放 AI 试用额度。*`,
+      ].join('\n');
+    }
+
+    function buildReportPlainText(record) {
+      const accountText = record.accountName || '未填写';
+      return [
+        `==================================================`,
+        `       简账 AI（JianZhang AI）· 用户调研与建议报告`,
+        `==================================================`,
+        `待发放 AI 试用额度的账户名称：${accountText}`,
+        `报告编号：${record.id}`,
+        `提交时间：${record.createdAt}`,
+        `--------------------------------------------------`,
+        `受访者称呼：${record.nickname}`,
+        `使用身份：${record.userRole}`,
+        `综合体验评分：${record.rating} / 5 分`,
+        `推荐意愿 (NPS)：${record.nps} / 10 分`,
+        `--------------------------------------------------`,
+        `【一、功能建议汇总】`,
+        `重点关注方向：${record.featureTags.join('、')}`,
+        `详细建议与痛点：`,
+        `${record.featureDetails}`,
+        ``,
+        `【二、App 名字建议】`,
+        `对「简账 AI」态度：${record.nameAttitude}`,
+        `建议的新名称：${record.appName}`,
+        `命名灵感或理由：${record.nameReason}`,
+        `==================================================`,
+        `开发者接收邮箱：${AUTHOR_EMAIL}（核实后直接向上述账户发放 AI 试用额度）`,
+      ].join('\n');
+    }
+
+    function buildReportPlainText(record) {
+      return [
+        `==================================================`,
+        `       简账 AI（JianZhang AI）· 用户调研与建议报告`,
+        `==================================================`,
+        `报告编号：${record.id}`,
+        `提交时间：${record.createdAt}`,
+        `--------------------------------------------------`,
+        `受访者称呼：${record.nickname}`,
+        `职业 / 身份：${record.userRole}`,
+        `整体满意度：${record.rating} / 5 分`,
+        `推荐意愿 (NPS)：${record.nps} / 10 分`,
+        `--------------------------------------------------`,
+        `【一、功能建议汇总】`,
+        `重点关注方向：${record.featureTags.join('、')}`,
+        `详细建议与痛点：`,
+        `${record.featureDetails}`,
+        ``,
+        `【二、App 名字建议】`,
+        `对「简账 AI」态度：${record.nameAttitude}`,
+        `建议的新名称：${record.appName}`,
+        `命名灵感或理由：${record.nameReason}`,
+        `==================================================`,
+        `作者联系邮箱：${AUTHOR_EMAIL}（凭此报告领取免费 Token 额度）`,
+      ].join('\n');
+    }
+
+    function triggerFileDownload(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadCurrentReport(format) {
+      if (!currentReport) {
+        showToast('请先生成调查报告', 'error');
+        return;
+      }
+      if (format === 'md') {
+        triggerFileDownload(buildReportMarkdown(currentReport), `简账AI调查报告-${currentReport.id}.md`, 'text/markdown;charset=utf-8');
+        showToast('Markdown 调查报告已下载');
+      } else {
+        triggerFileDownload(buildReportPlainText(currentReport), `简账AI调查报告-${currentReport.id}.txt`, 'text/plain;charset=utf-8');
+        showToast('纯文本调查报告已下载');
+      }
+    }
+
+    function copyCurrentReport() {
+      if (!currentReport) {
+        showToast('请先生成调查报告', 'error');
+        return;
+      }
+      copyTextValue(buildReportPlainText(currentReport), '完整调查报告已复制到剪贴板');
+    }
+
+    function copyTextValue(text, successMsg) {
+      if (!text) return;
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || '已复制到剪贴板');
+      } catch (err) {
+        showToast('复制失败，请手动复制', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // ---------- 历史记录与批量汇总 ----------
+    function loadRecordsFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        feedbackRecords = raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        feedbackRecords = [];
+      }
+    }
+
+    function saveRecordsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(feedbackRecords));
+      } catch (e) {
+        showToast('本地存储空间不足', 'error');
+      }
+    }
+
+    function switchFeedbackTab(tab) {
+      const surveyPanel = document.getElementById('panel-survey');
+      const historyPanel = document.getElementById('panel-history');
+      const surveyBtn = document.getElementById('tab-survey-btn');
+      const historyBtn = document.getElementById('tab-history-btn');
+
+      if (tab === 'survey') {
+        surveyPanel.classList.remove('hidden');
+        historyPanel.classList.add('hidden');
+        surveyBtn.classList.add('bg-surface', 'text-charcoal', 'shadow-xs');
+        surveyBtn.classList.remove('text-muted');
+        historyBtn.classList.remove('bg-surface', 'text-charcoal', 'shadow-xs');
+        historyBtn.classList.add('text-muted');
+      } else {
+        surveyPanel.classList.add('hidden');
+        historyPanel.classList.remove('hidden');
+        historyBtn.classList.add('bg-surface', 'text-charcoal', 'shadow-xs');
+        historyBtn.classList.remove('text-muted');
+        surveyBtn.classList.remove('bg-surface', 'text-charcoal', 'shadow-xs');
+        surveyBtn.classList.add('text-muted');
+        renderHistoryTable();
+      }
+    }
+
+    function renderHistoryTable() {
+      const badge = document.getElementById('history-count-badge');
+      const tbody = document.getElementById('history-table-body');
+      const tableWrapper = document.getElementById('history-table-wrapper');
+      const emptyState = document.getElementById('history-empty-state');
+
+      badge.textContent = feedbackRecords.length;
+
+      if (feedbackRecords.length === 0) {
+        tableWrapper.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      tableWrapper.classList.remove('hidden');
+      emptyState.classList.add('hidden');
+
+      tbody.innerHTML = feedbackRecords
+        .map(
+          (rec, idx) => {
+            const summary = rec.featureDetails.length > 26 ? rec.featureDetails.slice(0, 26) + '...' : rec.featureDetails;
+            return `
+          <tr>
+            <td class="font-mono text-xs text-charcoal font-medium">${rec.id}</td>
+            <td class="font-mono text-xs font-semibold text-terracotta">${escapeHtml(rec.accountName || '未填写')}</td>
+            <td class="text-xs text-charcoal max-w-[180px] truncate" title="${escapeHtml(rec.featureDetails)}">${escapeHtml(summary)}</td>
+            <td class="font-medium text-charcoal text-xs">${escapeHtml(rec.appName)}</td>
+            <td class="text-xs whitespace-nowrap">${rec.rating}★ / NPS ${rec.nps}</td>
+            <td class="text-xs text-muted whitespace-nowrap">${rec.createdAt}</td>
+            <td class="space-x-3 whitespace-nowrap">
+              <button type="button" onclick="viewHistoryRecord(${idx})" class="text-xs font-medium text-terracotta hover:text-terracottaHover underline underline-offset-2">
+                查看
+              </button>
+              <button type="button" onclick="deleteHistoryRecord(${idx})" class="text-xs font-medium text-muted hover:text-red-600 transition-colors">
+                删除
+              </button>
+            </td>
+          </tr>
+        `;
+          }
+        )
+        .join('');
+    }
+
+    function viewHistoryRecord(index) {
+      const rec = feedbackRecords[index];
+      if (!rec) return;
+      currentReport = rec;
+      renderReportPreview(rec);
+      updateClaimTokenSection(rec);
+      switchFeedbackTab('survey');
+      document.getElementById('report-preview-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function deleteHistoryRecord(index) {
+      const removed = feedbackRecords.splice(index, 1)[0];
+      saveRecordsToStorage();
+      renderHistoryTable();
+      if (removed) {
+        showToast(`已删除记录 ${removed.id}`);
+      }
+    }
+
+    function exportAllReports(format) {
+      if (feedbackRecords.length === 0) {
+        showToast('暂无可导出的历史记录', 'error');
+        return;
+      }
+
+      const dateTag = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+
+      if (format === 'md') {
+        const avgRating = (feedbackRecords.reduce((s, r) => s + r.rating, 0) / feedbackRecords.length).toFixed(2);
+        const avgNps = (feedbackRecords.reduce((s, r) => s + r.nps, 0) / feedbackRecords.length).toFixed(2);
+
+        const header = [
+          `# 简账 AI（JianZhang AI）· 用户调研批量汇总报告`,
+          ``,
+          `- **导出时间**：${formatDateTime(new Date())}`,
+          `- **样本总数**：${feedbackRecords.length} 份`,
+          `- **平均满意度**：${avgRating} / 5 分`,
+          `- **平均推荐意愿 (NPS)**：${avgNps} / 10 分`,
+          ``,
+          `---`,
+          ``,
+        ].join('\n');
+
+        const body = feedbackRecords
+          .map(
+            (r, i) =>
+              `## ${i + 1}. ${r.id}（账户：${r.accountName || '未填写'} · ${r.nickname} / ${r.userRole}）\n` +
+              `- **待发放 AI 额度账户**：\`${r.accountName || '未填写'}\`\n` +
+              `- **提交时间**：${r.createdAt}\n` +
+              `- **评分**：综合体验 ${r.rating}/5，NPS ${r.nps}/10\n` +
+              `- **App 名字建议**：${r.appName}（态度：${r.nameAttitude}）\n` +
+              `- **命名理由**：${r.nameReason}\n` +
+              `- **功能关注方向**：${r.featureTags.join('、')}\n` +
+              `- **详细功能建议**：\n\n> ${r.featureDetails.replace(/\n/g, '\n> ')}\n`
+          )
+          .join('\n---\n\n');
+
+        triggerFileDownload(header + body, `简账AI调研汇总报告-${dateTag}.md`, 'text/markdown;charset=utf-8');
+        showToast('汇总 Markdown 报告已导出');
+      } else if (format === 'csv') {
+        const bom = '\uFEFF';
+        const headers = ['报告编号', '账户名称', '提交时间', '称呼', '使用身份', '综合体验评分', 'NPS', '功能关注方向', '详细功能建议', '对原名态度', '建议App名称', '命名理由'];
+        const rows = feedbackRecords.map((r) => [
+          r.id,
+          r.accountName || '未填写',
+          r.createdAt,
+          r.nickname,
+          r.userRole,
+          r.rating,
+          r.nps,
+          r.featureTags.join('; '),
+          r.featureDetails,
+          r.nameAttitude,
+          r.appName,
+          r.nameReason,
+        ]);
+        const csvContent =
+          bom +
+          [headers, ...rows]
+            .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+            .join('\n');
+
+        triggerFileDownload(csvContent, `简账AI调研数据汇总-${dateTag}.csv`, 'text/csv;charset=utf-8');
+        showToast('CSV 表格数据已导出');
+      }
+    }
+
+    // ---------- 工具函数 ----------
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'error' ? 'bg-red-700 text-white' : 'bg-charcoal text-cream';
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 transition-all duration-300 translate-y-2 opacity-0 ${bgClass}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+  </script>
+</body>
+</html>
