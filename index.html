@@ -1107,13 +1107,16 @@
     function fullDownloadUrl(platform) {
       const item = latestInfo[platform] || {};
       const path = item.url || (platform === 'mac' ? '/downloads/jianzhang-ai-mac-arm64.dmg' : '/downloads/jianzhang-ai-win.exe');
-      return (API_BASE || location.origin) + path;
+      const ver = item.version || latestInfo.version || '';
+      const sep = path.includes('?') ? '&' : '?';
+      const qs = ver ? `${sep}v=${encodeURIComponent(ver)}` : '';
+      return (API_BASE || location.origin) + path + qs;
     }
 
     async function loadLatestMeta() {
       if (IS_HTTPS_EXTERNAL) {
-        document.getElementById('win-meta').textContent = 'v0.14.0 · jianzhang-ai-win.exe · 阿里云直连';
-        document.getElementById('mac-meta').textContent = 'v0.14.0 · jianzhang-ai-mac-arm64.dmg · 阿里云直连';
+        document.getElementById('win-meta').textContent = '最新版本 · jianzhang-ai-win.exe · 自动同步阿里云直连';
+        document.getElementById('mac-meta').textContent = '最新版本 · jianzhang-ai-mac-arm64.dmg · 自动同步阿里云直连';
         return;
       }
       try {
