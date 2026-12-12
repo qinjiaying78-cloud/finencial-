@@ -1,733 +1,1357 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="scroll-smooth">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>简账 AI（Financial Bench）· 纯本地账套，AI 原生桌面财务工作台</title>
-
-  <!-- Google Fonts: Noto Serif SC & Noto Sans SC -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            cream: '#FAF9F5',
-            surface: '#FFFFFF',
-            warm: '#F3F0E8',
-            charcoal: '#141413',
-            muted: '#5C5A55',
-            terracotta: '#D97757',
-            terracottaHover: '#C26344',
-            borderWarm: '#E8E5DC',
-          },
-          fontFamily: {
-            serif: ['"Noto Serif SC"', 'Georgia', '"Songti SC"', 'serif'],
-            sans: ['"Noto Sans SC"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
-          },
-        },
-      },
-    };
-  </script>
-
   <style>
+    :root {
+      --cream: #FAF9F5;
+      --surface: #FFFFFF;
+      --warm: #F3F0E8;
+      --charcoal: #141413;
+      --muted: #5C5A55;
+      --terracotta: #D97757;
+      --terracotta-deep: #964328;
+      --terracotta-hover: #C26344;
+      --border: #E8E5DC;
+      --sage: #2E6A49;
+      --sage-bg: #EAF4EE;
+      --danger: #B43A28;
+      --danger-bg: #FDF0ED;
+      --serif: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+      --sans: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
-      background-color: #FAF9F5;
-      color: #141413;
-      font-family: "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      background: var(--cream);
+      color: var(--charcoal);
+      font-family: var(--sans);
+      line-height: 1.65;
       -webkit-font-smoothing: antialiased;
     }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--warm);
+      color: var(--charcoal);
+    }
 
-    /* 学术感无竖线三线表 */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(250, 249, 245, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      flex: none;
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--charcoal);
+      color: var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      transition: background 0.18s ease;
+    }
+    .brand:hover .brand-mark { background: var(--terracotta); }
+    .brand-title {
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 17px;
+      line-height: 1.2;
+      display: block;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      display: block;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .nav-links a:hover { color: var(--charcoal); }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--terracotta);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(217, 119, 87, 0.25);
+    }
+    .btn-primary:hover { background: var(--terracotta-hover); transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+    .btn-dark {
+      background: var(--charcoal);
+      color: #fff;
+    }
+    .btn-dark:hover { background: #2c2b29; transform: translateY(-1px); }
+    .btn-outline {
+      background: var(--surface);
+      color: var(--charcoal);
+      border-color: var(--border);
+    }
+    .btn-outline:hover { background: var(--warm); border-color: #d6cfc0; }
+    .btn-sm { padding: 7px 14px; font-size: 13px; }
+    .btn-lg { padding: 13px 26px; font-size: 15px; }
+
+    /* Hero */
+    .hero {
+      padding: 68px 0 56px;
+      text-align: center;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--warm);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+    .hero-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--terracotta);
+    }
+    .hero h1 {
+      font-family: var(--serif);
+      font-size: clamp(28px, 4.4vw, 46px);
+      line-height: 1.24;
+      letter-spacing: -0.02em;
+      margin: 0 auto 18px;
+      max-width: 780px;
+    }
+    .hero-desc {
+      font-size: 16px;
+      color: var(--muted);
+      max-width: 640px;
+      margin: 0 auto 30px;
+    }
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+    .hero-preview {
+      margin-top: 20px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .hero-preview a {
+      color: var(--terracotta-deep);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    /* Feature cards */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      margin-top: 52px;
+      text-align: left;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .card:hover {
+      border-color: rgba(217, 119, 87, 0.45);
+      box-shadow: 0 8px 26px rgba(40, 30, 20, 0.05);
+    }
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--warm);
+      color: var(--terracotta-deep);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      margin-bottom: 16px;
+    }
+    .card h3 {
+      font-family: var(--serif);
+      font-size: 18px;
+      margin: 0 0 8px;
+    }
+    .card p {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* Section */
+    .section {
+      padding: 64px 0;
+    }
+    .section-warm {
+      background: rgba(243, 240, 232, 0.65);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .section-head {
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto 38px;
+    }
+    .section-eyebrow {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--terracotta-deep);
+    }
+    .section-head h2 {
+      font-family: var(--serif);
+      font-size: clamp(24px, 3vw, 34px);
+      margin: 8px 0 10px;
+      line-height: 1.3;
+    }
+    .section-head p {
+      color: var(--muted);
+      font-size: 15px;
+      margin: 0;
+    }
+
+    /* Account Registration & Login Panel */
+    .account-shell {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 28px;
+      align-items: stretch;
+    }
+    .account-info {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .account-info h3 {
+      font-family: var(--serif);
+      font-size: 23px;
+      margin: 12px 0 12px;
+      line-height: 1.35;
+    }
+    .check-list {
+      list-style: none;
+      padding: 0;
+      margin: 18px 0 0;
+      display: grid;
+      gap: 11px;
+    }
+    .check-list li {
+      font-size: 14px;
+      color: #36332E;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+    .check-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--sage-bg);
+      color: var(--sage);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      margin-top: 2px;
+    }
+    .account-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px 30px;
+      box-shadow: 0 10px 30px rgba(45, 31, 22, 0.06);
+    }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--warm);
+      padding: 5px;
+      border-radius: 13px;
+      margin-bottom: 20px;
+    }
+    .auth-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: 9px;
+      transition: all 0.16s ease;
+    }
+    .auth-tab.is-active {
+      background: var(--surface);
+      color: var(--charcoal);
+      box-shadow: 0 1px 4px rgba(20, 20, 19, 0.08);
+    }
+    .field {
+      margin-bottom: 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #46423C;
+      margin-bottom: 6px;
+    }
+    .field input {
+      width: 100%;
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 11px;
+      border: 1px solid #DDD5C7;
+      background: #FFFEFA;
+      color: var(--charcoal);
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .field input:focus {
+      outline: none;
+      border-color: var(--terracotta-deep);
+      box-shadow: 0 0 0 3px rgba(150, 67, 40, 0.12);
+    }
+    .field-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+    .form-msg {
+      padding: 10px 13px;
+      border-radius: 11px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .form-msg.is-error {
+      display: block;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #F2C9C0;
+    }
+    .form-msg.is-ok {
+      display: block;
+      background: var(--sage-bg);
+      color: var(--sage);
+      border: 1px solid #C2E1CE;
+    }
+    .logged-panel {
+      display: none;
+    }
+    .logged-panel.is-visible { display: block; }
+    .user-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--cream);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .quota-card {
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #FAF6EE;
+      border: 1px solid #E8DFD0;
+      margin-bottom: 16px;
+      font-size: 13.5px;
+    }
+    .redeem-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .redeem-row input {
+      flex: 1;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid #DDD5C7;
+      background: #fff;
+      font-size: 13px;
+      font-family: ui-monospace, monospace;
+    }
+
+    /* Download cards */
+    .dl-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      margin-bottom: 34px;
+    }
+    .dl-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .dl-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .dl-title {
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .tag {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(217, 119, 87, 0.14);
+      color: var(--terracotta-deep);
+    }
+    .tag-sage {
+      background: var(--sage-bg);
+      color: var(--sage);
+    }
+    .dl-meta {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 6px 0 14px;
+      font-family: ui-monospace, monospace;
+    }
+    .dl-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    /* Steps */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+    .step-num {
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--terracotta);
+      display: block;
+      margin-bottom: 6px;
+    }
+    .step-card h4 { margin: 0 0 6px; font-size: 15px; }
+    .step-card p { margin: 0; font-size: 13px; color: var(--muted); }
+
+    /* Three-line table */
+    .spec-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      margin-top: 44px;
+      overflow-x: auto;
+    }
     .three-line-table {
       width: 100%;
       border-collapse: collapse;
-      border-top: 2px solid #141413;
-      border-bottom: 2px solid #141413;
+      border-top: 2px solid var(--charcoal);
+      border-bottom: 2px solid var(--charcoal);
     }
-    .three-line-table thead th {
-      border-bottom: 1px solid #141413;
-      padding: 0.9rem 1rem;
+    .three-line-table th {
+      border-bottom: 1px solid var(--charcoal);
+      padding: 12px 14px;
       text-align: left;
-      font-weight: 600;
-      color: #141413;
-      font-size: 0.92rem;
+      font-size: 14px;
     }
-    .three-line-table tbody td {
-      padding: 0.95rem 1rem;
-      border-bottom: 1px solid #E8E5DC;
+    .three-line-table td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
       color: #3A3936;
-      font-size: 0.93rem;
-      line-height: 1.65;
       vertical-align: top;
     }
-    .three-line-table tbody tr:last-child td {
-      border-bottom: none;
+    .three-line-table tr:last-child td { border-bottom: none; }
+
+    /* FAQ */
+    .faq-list {
+      max-width: 780px;
+      margin: 0 auto;
+      display: grid;
+      gap: 12px;
+    }
+    .faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .faq-q {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 16px 20px;
+      text-align: left;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--charcoal);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .faq-a {
+      display: none;
+      padding: 0 20px 18px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .faq-item.open .faq-a { display: block; }
+    .faq-item.open .faq-arrow { transform: rotate(180deg); }
+    .faq-arrow { transition: transform 0.2s ease; color: var(--muted); }
+
+    /* Survey */
+    .survey-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 36px;
+      display: grid;
+      grid-template-columns: 1.4fr 0.8fr;
+      gap: 32px;
+      align-items: center;
+    }
+    .survey-note {
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--cream);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      margin: 16px 0 22px;
+    }
+    .qr-card {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      text-align: center;
+    }
+    .qr-card img {
+      width: 196px;
+      height: 196px;
+      border-radius: 12px;
+      background: #fff;
+      padding: 8px;
+      border: 1px solid var(--border);
     }
 
-    /* FAQ 手风琴过渡动画 */
-    .faq-content {
-      max-height: 0;
-      overflow: hidden;
-      transition: max-height 0.28s ease, opacity 0.28s ease;
-      opacity: 0;
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0;
+      font-size: 13.5px;
+      color: var(--muted);
     }
-    .faq-item.open .faq-content {
-      max-height: 420px;
-      opacity: 1;
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
-    .faq-item.open .faq-chevron {
-      transform: rotate(180deg);
+
+    /* Modal */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(20, 20, 19, 0.48);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-mask.is-open { display: flex; }
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 26px;
+      width: min(500px, 100%);
+      position: relative;
+      box-shadow: 0 24px 60px rgba(20, 20, 19, 0.22);
+    }
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: var(--warm);
+      color: var(--charcoal);
+      font-size: 18px;
+    }
+    .url-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--cream);
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      margin: 10px 0 16px;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--charcoal);
+      color: var(--cream);
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+    }
+
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+      .grid-3, .account-shell, .dl-grid, .survey-box { grid-template-columns: 1fr; }
+      .steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .steps-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-terracotta/20 selection:text-charcoal">
+<body>
 
-  <!-- ==================== 1. 顶部导航栏 ==================== -->
-  <header class="sticky top-0 z-40 bg-cream/90 backdrop-blur-md border-b border-borderWarm">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <!-- 左侧品牌 Logo 与名称 -->
-      <a href="#intro" class="flex items-center gap-3 group shrink-0">
-        <div class="w-9 h-9 rounded-xl bg-charcoal text-cream flex items-center justify-center shadow-xs group-hover:bg-terracotta transition-colors">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-          </svg>
-        </div>
-        <div class="flex flex-col">
-          <span class="font-serif font-bold text-base sm:text-lg tracking-tight text-charcoal leading-tight">简账 AI</span>
-          <span class="text-[11px] text-muted tracking-wide">Financial Bench</span>
-        </div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#intro" class="brand">
+        <span class="brand-mark">简</span>
+        <span>
+          <span class="brand-title">简账 AI</span>
+          <span class="brand-sub">Financial Bench</span>
+        </span>
       </a>
 
-      <!-- 中间导航锚点 -->
-      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-muted">
-        <a href="#intro" class="hover:text-charcoal transition-colors">软件介绍</a>
-        <a href="#download" class="hover:text-charcoal transition-colors">下载安装</a>
-        <a href="#survey" class="hover:text-charcoal transition-colors">提建议领额度</a>
+      <nav class="nav-links">
+        <a href="#intro">软件介绍</a>
+        <a href="#account">注册账号</a>
+        <a href="#download">下载安装</a>
+        <a href="#survey">提建议领额度</a>
       </nav>
 
-      <!-- 右侧主按钮与移动端菜单按钮 -->
-      <div class="flex items-center gap-3">
-        <button
-          type="button"
-          onclick="handleWindowsDownload()"
-          class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-terracotta hover:bg-terracottaHover text-white text-sm font-medium shadow-xs transition-all active:scale-95 whitespace-nowrap"
-        >
-          <span>立即下载 Windows 版</span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
-          </svg>
-        </button>
-
-        <button
-          id="mobile-menu-btn"
-          type="button"
-          aria-label="打开导航菜单"
-          class="md:hidden p-2 rounded-xl text-charcoal hover:bg-warm transition-colors"
-        >
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-        </button>
+      <div class="header-actions">
+        <a href="#account" class="btn btn-outline btn-sm">注册 / 登录</a>
+        <a href="#download" class="btn btn-primary btn-sm">下载客户端</a>
       </div>
-    </div>
-
-    <!-- 移动端折叠菜单 -->
-    <div id="mobile-menu" class="hidden md:hidden border-t border-borderWarm bg-cream px-4 py-4 space-y-2">
-      <a href="#intro" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-charcoal hover:bg-warm">软件介绍</a>
-      <a href="#download" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-charcoal hover:bg-warm">下载安装</a>
-      <a href="#survey" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-charcoal hover:bg-warm">提建议领额度</a>
-      <button
-        type="button"
-        onclick="handleWindowsDownload()"
-        class="mobile-nav-link w-full text-center mt-2 px-4 py-3 rounded-xl bg-terracotta text-white text-sm font-medium"
-      >
-        立即下载 Windows 版
-      </button>
     </div>
   </header>
 
-  <main class="flex-1">
+  <main>
+    <section id="intro" class="hero">
+      <div class="container">
+        <div class="hero-badge">
+          <span class="hero-dot"></span>
+          <span>简账 AI（Financial Bench）· Windows / macOS · 阿里云高速直连</span>
+        </div>
 
-    <!-- ==================== 2. Hero 首屏 ==================== -->
-    <section id="intro" class="pt-16 pb-20 sm:pt-24 sm:pb-28">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="max-w-3xl mx-auto text-center">
-          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-warm border border-borderWarm text-xs font-medium text-muted mb-6">
-            <span class="w-2 h-2 rounded-full bg-terracotta"></span>
-            <span>简账 AI（Financial Bench）· Windows / macOS</span>
+        <h1>纯本地账套，AI 原生桌面财务工作台</h1>
+
+        <p class="hero-desc">
+          100% 本地数据主权，AI 负责理解与编排，确定性财务内核负责记账与内控。支持一键注册账号，下载安装后登录即可体验智能制证、对账、发票、税务与审计底稿全流程。
+        </p>
+
+        <div class="hero-cta">
+          <a href="#account" class="btn btn-primary btn-lg">免费注册账号</a>
+          <a href="#download" class="btn btn-dark btn-lg">下载 Windows / macOS 版</a>
+          <a href="#survey" class="btn btn-outline btn-lg">参与调研 · 领免费额度</a>
+        </div>
+
+        <div class="hero-preview">
+          想先体验界面布局？
+          <a href="https://qinjiaying78-cloud.github.io/Finance-Workbench/" target="_blank" rel="noopener noreferrer">打开在线网页版预览 ↗</a>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-icon">✦</div>
+            <h3>AI 编排与确定性内核隔离</h3>
+            <p>所有制证、出纳流水、发票与调账均先生成草稿并经人工确认后由本地内核自动记账，严守借贷平衡与整型分精度。</p>
           </div>
-
-          <h1 class="font-serif text-3xl sm:text-5xl font-bold text-charcoal tracking-tight leading-snug sm:leading-tight mb-6">
-            纯本地账套，AI 原生桌面财务工作台
-          </h1>
-
-          <p class="text-base sm:text-lg text-muted leading-relaxed mb-10 max-w-2xl mx-auto">
-            100% 本地数据主权，AI 负责理解与编排，确定性财务内核负责记账与内控。覆盖真实记账、对账、发票、税务与审计底稿全流程。
-          </p>
-
-          <!-- 双主要操作按钮 -->
-          <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <button
-              type="button"
-              onclick="handleWindowsDownload()"
-              class="w-full sm:w-auto px-8 py-3.5 rounded-full bg-terracotta hover:bg-terracottaHover text-white font-medium text-sm sm:text-base shadow-xs transition-all active:scale-95 flex items-center justify-center gap-2"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
-              </svg>
-              <span>立即下载 Windows 版</span>
-            </button>
-
-            <a
-              href="#survey"
-              class="w-full sm:w-auto px-8 py-3.5 rounded-full bg-surface hover:bg-warm text-charcoal border border-borderWarm font-medium text-sm sm:text-base transition-all flex items-center justify-center gap-2"
-            >
-              <svg class="w-4 h-4 text-terracotta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" />
-              </svg>
-              <span>参与调研 · 领免费 AI 额度</span>
-            </a>
+          <div class="card">
+            <div class="card-icon">🔒</div>
+            <h3>100% 本地数据主权</h3>
+            <p>SQLite 账套数据库与业务单据完全留存于您的电脑本机，零云端账套同步；AI 请求前支持本地敏感信息脱敏。</p>
           </div>
-
-          <!-- 轻量在线网页版预览入口 -->
-          <div class="mt-6 text-xs sm:text-sm text-muted">
-            想先体验界面布局？
-            <a
-              href="https://qinjiaying78-cloud.github.io/Finance-Workbench/"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-terracotta hover:text-terracottaHover font-medium underline underline-offset-4 ml-1"
-            >
-              打开在线网页版预览 ↗
-            </a>
+          <div class="card">
+            <div class="card-icon">⚡</div>
+            <h3>开箱即用 · 全模块 AI 协同</h3>
+            <p>内置 25 项全模块财务工具与 60 步新手教学搭档，注册账号并激活额度即可使用，也支持外接本机 MCP AI 助手。</p>
           </div>
         </div>
 
-        <!-- ==================== 3. 核心特性 3 张极简卡片 ==================== -->
-        <div class="mt-20 grid grid-cols-1 md:grid-cols-3 gap-6">
-          <!-- 卡片 1 -->
-          <div class="bg-surface rounded-2xl p-7 border border-borderWarm hover:border-terracotta/40 transition-colors">
-            <div class="w-10 h-10 rounded-xl bg-warm flex items-center justify-center text-terracotta mb-5">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-              </svg>
-            </div>
-            <h3 class="font-serif font-semibold text-lg text-charcoal mb-2.5">AI 编排与确定性内核隔离</h3>
-            <p class="text-sm text-muted leading-relaxed">
-              所有制证、核销与调账均生成「草稿 + Diff Card 变更预览卡片」，经人工确认后由本地内核入账，严守借贷平衡与整型分精度。
-            </p>
-          </div>
-
-          <!-- 卡片 2 -->
-          <div class="bg-surface rounded-2xl p-7 border border-borderWarm hover:border-terracotta/40 transition-colors">
-            <div class="w-10 h-10 rounded-xl bg-warm flex items-center justify-center text-terracotta mb-5">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-              </svg>
-            </div>
-            <h3 class="font-serif font-semibold text-lg text-charcoal mb-2.5">100% 本地数据主权</h3>
-            <p class="text-sm text-muted leading-relaxed">
-              SQLite 账套数据库与票据原件完全留存于本机，彻底摒弃后台云同步；调用外部大模型前支持本地敏感词脱敏代理，隐私无忧。
-            </p>
-          </div>
-
-          <!-- 卡片 3 -->
-          <div class="bg-surface rounded-2xl p-7 border border-borderWarm hover:border-terracotta/40 transition-colors">
-            <div class="w-10 h-10 rounded-xl bg-warm flex items-center justify-center text-terracotta mb-5">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
-            </div>
-            <h3 class="font-serif font-semibold text-lg text-charcoal mb-2.5">双轨 AI 自由接入</h3>
-            <p class="text-sm text-muted leading-relaxed">
-              支持自带 AI（BYOK 直连主流模型与本地 Ollama / 本地 MCP 桥接）永久免费，也可选用官方无状态、零日志留存的合规多模型网关。
-            </p>
-          </div>
-        </div>
-
-        <!-- 软件规格三线表 -->
-        <div class="mt-16 max-w-4xl mx-auto">
-          <div class="flex items-baseline justify-between mb-4">
-            <h2 class="font-serif text-xl font-semibold text-charcoal">技术规格与能力概览</h2>
-            <span class="text-xs text-muted">Financial Bench · 本地原生架构</span>
-          </div>
-          <div class="overflow-x-auto bg-surface rounded-2xl p-5 sm:p-7 border border-borderWarm">
-            <table class="three-line-table">
-              <thead>
-                <tr>
-                  <th class="w-1/4 min-w-[120px]">规格维度</th>
-                  <th>详细说明</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td class="font-medium text-charcoal">支持平台</td>
-                  <td>Windows 10 / 11（64 位免安装绿色包 <code class="px-1.5 py-0.5 rounded bg-warm text-charcoal text-xs">jianzhang-ai-win.zip</code>），同时支持 macOS 跨平台架构</td>
-                </tr>
-                <tr>
-                  <td class="font-medium text-charcoal">数据存储</td>
-                  <td>100% 本地 SQLite WAL 持久化落盘，无后台云同步；密钥采用系统钥匙串加密存储，支持本地 PII 敏感信息脱敏</td>
-                </tr>
-                <tr>
-                  <td class="font-medium text-charcoal">AI 接入模式</td>
-                  <td>模式一：BYOK 自带模型 / 本地 MCP Server（永久免费、免登录）；模式二：官方无状态零留存多模型网关（开箱即用）</td>
-                </tr>
-                <tr>
-                  <td class="font-medium text-charcoal">核心场景</td>
-                  <td>批量识票生凭证、银行流水智能对账、对话式经营分析与穿透查账、期末结账体检及事务所审计底稿整理</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+        <div class="spec-wrap">
+          <table class="three-line-table">
+            <thead>
+              <tr>
+                <th style="width: 24%;">规格维度</th>
+                <th>详细说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>支持平台</strong></td>
+                <td>Windows 10 / 11（64 位安装包）与 macOS Apple Silicon（<code>arm64.dmg</code>），构建后自动同步至阿里云高速分发</td>
+              </tr>
+              <tr>
+                <td><strong>数据存储</strong></td>
+                <td>100% 本机 SQLite 持久化落盘，无后台云同步，支持一键备份导出与局域网加密协作</td>
+              </tr>
+              <tr>
+                <td><strong>账号与 AI 额度</strong></td>
+                <td>本页直接注册简账 AI 账号（与桌面端互通），支持兑换码激活或参与问卷调研领取免费试用额度</td>
+              </tr>
+              <tr>
+                <td><strong>核心场景</strong></td>
+                <td>AI 辅助制证、出纳流水与银行对账、发票台账、薪资与个税、税务申报体检、报表穿透查账及审计底稿</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
 
-    <!-- ==================== 4. 下载与安装指南 ==================== -->
-    <section id="download" class="py-20 bg-warm/60 border-y border-borderWarm">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="max-w-2xl mx-auto text-center mb-12">
-          <span class="text-xs font-semibold uppercase tracking-widest text-terracotta">Download & Setup</span>
-          <h2 class="font-serif text-2xl sm:text-4xl font-bold text-charcoal mt-2 mb-4">下载与安装指南</h2>
-          <p class="text-sm sm:text-base text-muted">
-            绿色免安装压缩包，点击即触发下载并弹出复制链接兜底指引，四步即可开启本地智能记账。
-          </p>
+    <!-- 注册 / 登录面板 -->
+    <section id="account" class="section section-warm">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow">Account Registration</span>
+          <h2>注册简账 AI 账号</h2>
+          <p>网页端与桌面客户端共用同一账号体系，注册完成后即可直接登录客户端，或填写问卷领取免费 AI 试用额度。</p>
         </div>
 
-        <!-- 下载主卡片 + 在线预览卡片 -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-14">
-          <!-- Windows 下载主卡片 -->
-          <div class="md:col-span-2 bg-surface rounded-3xl p-7 sm:p-8 border border-borderWarm flex flex-col justify-between shadow-xs">
+        <div class="account-shell">
+          <div class="account-info">
             <div>
-              <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-                <div class="flex items-center gap-3">
-                  <div class="w-11 h-11 rounded-xl bg-warm flex items-center justify-center text-charcoal">
-                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M3 5.5L10.5 4.4V11.5H3V5.5ZM11.5 4.25L21 3V11.5H11.5V4.25ZM3 12.5H10.5V19.6L3 18.5V12.5ZM11.5 12.5H21V21L11.5 19.75V12.5Z" />
-                    </svg>
-                  </div>
-                  <div>
-                    <h3 class="font-serif text-xl font-bold text-charcoal">Windows 绿色免安装版</h3>
-                    <p class="text-xs text-muted font-mono mt-0.5">jianzhang-ai-win.zip</p>
-                  </div>
+              <span class="tag tag-sage">与桌面端 100% 互通</span>
+              <h3>30 秒创建账号，下载即用</h3>
+              <p style="font-size:14px;color:var(--muted);margin:0;">
+                您的账号仅用于 AI 额度鉴权，<strong>绝不上传或同步任何企业账套与财务凭证数据</strong>。
+              </p>
+              <ul class="check-list">
+                <li><span class="check-dot">✓</span><span>支持 3–32 位字母、数字、中文或下划线作为账号名</span></li>
+                <li><span class="check-dot">✓</span><span>密码采用高强度 PBKDF2 加密存储，需至少 8 位且同时包含字母与数字</span></li>
+                <li><span class="check-dot">✓</span><span>注册后可直接输入兑换码激活额度，或在下方问卷填入账号名领取试用额度</span></li>
+                <li><span class="check-dot">✓</span><span>登录桌面端时使用相同账号密码即可自动同步可用额度</span></li>
+              </ul>
+            </div>
+            <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);font-size:13px;color:var(--muted);">
+              服务节点：阿里云国内直连节点（<code>8.134.24.173:8080</code>）
+            </div>
+          </div>
+
+          <div class="account-box">
+            <div id="auth-forms-wrap">
+              <div class="auth-tabs" role="tablist">
+                <button type="button" class="auth-tab is-active" id="tab-register" onclick="switchAuthTab('register')">注册新账号</button>
+                <button type="button" class="auth-tab" id="tab-login" onclick="switchAuthTab('login')">登录查额度</button>
+              </div>
+
+              <div id="auth-msg" class="form-msg" role="alert"></div>
+
+              <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+                <div class="field">
+                  <label for="auth-username">账号名（用户名）</label>
+                  <input id="auth-username" type="text" autocomplete="username" minlength="3" maxlength="32" required placeholder="例如：zhangsan_2026" />
                 </div>
-                <span class="text-xs font-medium px-3 py-1 rounded-full bg-terracotta/12 text-terracotta whitespace-nowrap">推荐 · 解压即用</span>
-              </div>
-              <p class="text-sm text-muted leading-relaxed mb-6">
-                内置完整本地财务引擎与 SQLite 数据库环境，不写系统注册表。点击下方按钮将自动开始下载，并弹出包含完整链接的引导弹窗，方便在微信或内置浏览器中复制下载。
-              </p>
-            </div>
-            <div>
-              <button
-                type="button"
-                onclick="handleWindowsDownload()"
-                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-terracotta hover:bg-terracottaHover text-white text-sm font-medium shadow-xs transition-all active:scale-95"
-              >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
-                </svg>
-                <span>立即下载 Windows 版</span>
-              </button>
-            </div>
-          </div>
 
-          <!-- 在线网页版预览卡片 -->
-          <div class="bg-surface rounded-3xl p-7 border border-borderWarm flex flex-col justify-between">
-            <div>
-              <div class="w-11 h-11 rounded-xl bg-warm flex items-center justify-center text-charcoal mb-5">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
-                </svg>
-              </div>
-              <h3 class="font-serif text-xl font-semibold text-charcoal mb-2">在线网页版预览</h3>
-              <p class="text-sm text-muted leading-relaxed mb-6">
-                无需下载，直接在浏览器中预览「简账 AI」的工作台界面与交互逻辑。
-              </p>
-            </div>
-            <a
-              href="https://qinjiaying78-cloud.github.io/Finance-Workbench/"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-charcoal hover:bg-charcoal/90 text-white text-sm font-medium transition-colors"
-            >
-              <span>打开在线预览版</span>
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-              </svg>
-            </a>
-          </div>
-        </div>
+                <div class="field">
+                  <label for="auth-password">密码</label>
+                  <input id="auth-password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required placeholder="至少 8 位，须同时包含字母和数字" />
+                </div>
 
-        <!-- 四步快速上手指南 -->
-        <div class="mb-14">
-          <h3 class="font-serif text-xl font-semibold text-charcoal mb-6 text-center">四步快速上手指南</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            <div class="bg-surface rounded-2xl p-6 border border-borderWarm">
-              <span class="inline-block font-serif text-2xl font-bold text-terracotta mb-2">01</span>
-              <h4 class="font-semibold text-charcoal mb-1.5">下载解压</h4>
-              <p class="text-xs sm:text-sm text-muted leading-relaxed">下载 <code class="text-charcoal">jianzhang-ai-win.zip</code> 并右键解压到本地任意固定文件夹。</p>
-            </div>
-            <div class="bg-surface rounded-2xl p-6 border border-borderWarm">
-              <span class="inline-block font-serif text-2xl font-bold text-terracotta mb-2">02</span>
-              <h4 class="font-semibold text-charcoal mb-1.5">启动软件</h4>
-              <p class="text-xs sm:text-sm text-muted leading-relaxed">打开解压目录双击主程序，系统将自动拉起本地确定性财务引擎。</p>
-            </div>
-            <div class="bg-surface rounded-2xl p-6 border border-borderWarm">
-              <span class="inline-block font-serif text-2xl font-bold text-terracotta mb-2">03</span>
-              <h4 class="font-semibold text-charcoal mb-1.5">配置 AI 或直接使用</h4>
-              <p class="text-xs sm:text-sm text-muted leading-relaxed">填入自有模型 Key / 接入本地 MCP，或直接启用官方免费试用额度。</p>
-            </div>
-            <div class="bg-surface rounded-2xl p-6 border border-borderWarm">
-              <span class="inline-block font-serif text-2xl font-bold text-terracotta mb-2">04</span>
-              <h4 class="font-semibold text-charcoal mb-1.5">开启本地记账与审计</h4>
-              <p class="text-xs sm:text-sm text-muted leading-relaxed">开始识票制证、银行对账与底稿归档，所有账套数据 100% 留存本机。</p>
-            </div>
-          </div>
-        </div>
+                <div class="field" id="confirm-wrap">
+                  <label for="auth-password-confirm">确认密码</label>
+                  <input id="auth-password-confirm" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="请再次输入密码" />
+                  <div class="field-hint">请妥善记住账号名与密码，安装桌面端后直接登录即可。</div>
+                </div>
 
-        <!-- 常见问题 FAQ 手风琴 -->
-        <div class="max-w-3xl mx-auto">
-          <h3 class="font-serif text-xl font-semibold text-charcoal mb-5 text-center">安装与安全常见问题</h3>
-          <div class="space-y-3">
-            <div class="faq-item bg-surface rounded-2xl border border-borderWarm overflow-hidden">
-              <button type="button" class="faq-toggle w-full px-6 py-4 text-left flex items-center justify-between gap-4 hover:bg-warm/40 transition-colors">
-                <span class="font-medium text-sm sm:text-base text-charcoal">Windows 弹出“Windows 已保护你的电脑”（SmartScreen 拦截）怎么办？</span>
-                <svg class="faq-chevron w-5 h-5 text-muted shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-              <div class="faq-content px-6">
-                <p class="pb-5 text-sm text-muted leading-relaxed">
-                  独立发布的绿色桌面软件在首次运行时可能会触发 Windows SmartScreen 提示。您只需在蓝色弹窗中点击左侧的「更多信息」，随后点击右下角出现的「仍要运行」即可正常启动，软件本身完全安全且无联网窃密行为。
-                </p>
-              </div>
-            </div>
-
-            <div class="faq-item bg-surface rounded-2xl border border-borderWarm overflow-hidden">
-              <button type="button" class="faq-toggle w-full px-6 py-4 text-left flex items-center justify-between gap-4 hover:bg-warm/40 transition-colors">
-                <span class="font-medium text-sm sm:text-base text-charcoal">杀毒软件提示风险或误报怎么处理？</span>
-                <svg class="faq-chevron w-5 h-5 text-muted shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-              <div class="faq-content px-6">
-                <p class="pb-5 text-sm text-muted leading-relaxed">
-                  由于本软件内置了打包后的本地 Python 财务引擎（Sidecar），部分杀毒软件（如 360、火绒或 Windows Defender）可能会对未签名的独立可执行文件产生误报。请在安全软件中选择「信任此文件」或将解压目录加入白名单即可。
-                </p>
-              </div>
-            </div>
-
-            <div class="faq-item bg-surface rounded-2xl border border-borderWarm overflow-hidden">
-              <button type="button" class="faq-toggle w-full px-6 py-4 text-left flex items-center justify-between gap-4 hover:bg-warm/40 transition-colors">
-                <span class="font-medium text-sm sm:text-base text-charcoal">在微信或手机内置浏览器中点击下载没反应怎么办？</span>
-                <svg class="faq-chevron w-5 h-5 text-muted shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-              <div class="faq-content px-6">
-                <p class="pb-5 text-sm text-muted leading-relaxed">
-                  微信等 App 内置浏览器会限制直接下载 `.zip` 压缩包。点击下载按钮后，请直接在弹出的「下载引导弹窗」中点击「复制下载链接」，然后粘贴到电脑或系统自带浏览器（Chrome / Edge）的地址栏中打开即可顺利下载。
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 5. 有奖调研与免费 AI 额度领取（问卷星直达 + 扫码） ==================== -->
-    <section id="survey" class="py-20 sm:py-24">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="bg-surface rounded-3xl p-7 sm:p-11 border border-borderWarm shadow-xs">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-
-            <!-- 左列：说明与操作按钮 -->
-            <div class="lg:col-span-7 space-y-5">
-              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-terracotta/12 text-terracotta text-xs font-semibold">
-                <span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>
-                <span>有奖调研 · 账户直充 AI 试用额度</span>
-              </div>
-
-              <h2 class="font-serif text-2xl sm:text-3xl font-bold text-charcoal leading-snug">
-                提交功能与命名建议，免费领取 AI 试用额度
-              </h2>
-
-              <p class="text-sm sm:text-base text-muted leading-relaxed">
-                诚邀您分享对「简账 AI」的<strong class="text-charcoal font-semibold">功能优化建议</strong>与全新 <strong class="text-charcoal font-semibold">App 名字建议</strong>。所有反馈数据仅后台私密可见，绝不在页面公开。
-              </p>
-
-              <div class="p-4 rounded-2xl bg-cream border border-borderWarm text-sm text-charcoal leading-relaxed">
-                <strong class="font-semibold text-terracotta">额度发放说明：</strong>请务必在问卷中准确填写您的<strong class="font-semibold">「简账 AI 账户名称」</strong>，核实后我们将直接向该账户发放专属 AI 试用额度（无需任何兑换码）。
-              </div>
-
-              <!-- 操作按钮组 -->
-              <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
-                <a
-                  href="https://v.wjx.cn/vm/PKTDqel.aspx#"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="px-7 py-3.5 rounded-full bg-terracotta hover:bg-terracottaHover text-white font-medium text-sm sm:text-base shadow-xs transition-all active:scale-95 flex items-center justify-center gap-2 whitespace-nowrap"
-                >
-                  <span>立即前往问卷星填写 ↗</span>
-                </a>
-
-                <button
-                  type="button"
-                  onclick="copySurveyUrl()"
-                  class="px-6 py-3.5 rounded-full bg-surface hover:bg-warm text-charcoal border border-borderWarm font-medium text-sm sm:text-base transition-colors flex items-center justify-center gap-2 whitespace-nowrap"
-                >
-                  <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                  </svg>
-                  <span>复制问卷链接</span>
+                <button type="submit" id="auth-submit-btn" class="btn btn-primary" style="width:100%;height:44px;margin-top:6px;">
+                  立即注册账号
                 </button>
-              </div>
+              </form>
             </div>
 
-            <!-- 右列：高清二维码卡片 -->
-            <div class="lg:col-span-5 flex justify-center">
-              <div class="w-full max-w-[290px] bg-cream rounded-3xl p-6 border border-borderWarm text-center">
-                <div class="bg-white rounded-2xl p-3.5 border border-borderWarm inline-flex items-center justify-center shadow-xs mb-4">
-                  <img
-                    src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=12&data=https%3A%2F%2Fv.wjx.cn%2Fvm%2FPKTDqel.aspx%23"
-                    alt="简账 AI 问卷星调研二维码"
-                    width="210"
-                    height="210"
-                    class="w-[200px] h-[200px] sm:w-[210px] sm:h-[210px] rounded-xl object-contain"
-                    onerror="this.onerror=null;this.src='https://placehold.co/210x210/FAF9F5/141413?text=WJX+QR';"
-                  />
+            <div id="logged-panel" class="logged-panel">
+              <div class="user-pill">
+                <div>
+                  <div style="font-size:12px;color:var(--muted);">当前已登录账号</div>
+                  <strong id="logged-username" style="font-size:16px;"></strong>
                 </div>
-                <p class="text-sm font-medium text-charcoal">手机微信 / 浏览器扫码直达问卷</p>
-                <p class="text-xs font-mono text-muted mt-1 break-all">v.wjx.cn/vm/PKTDqel.aspx</p>
+                <div style="display:flex;gap:8px;">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="copyLoggedUsername()">复制账号名</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="logoutPortal()">退出</button>
+                </div>
+              </div>
+
+              <div class="quota-card" id="quota-summary">正在获取额度信息...</div>
+
+              <div style="font-size:13px;font-weight:600;margin-bottom:4px;">有兑换码？立即激活 AI 额度</div>
+              <div class="redeem-row">
+                <input id="redeem-code-input" type="text" placeholder="输入兑换码（如 JZ-150W-XXXX-XXXX）" />
+                <button type="button" class="btn btn-dark btn-sm" id="redeem-btn" onclick="handleRedeem()">激活</button>
+              </div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">
+                <a href="#download" class="btn btn-primary btn-sm" style="flex:1;">前往下载客户端</a>
+                <a href="#survey" class="btn btn-outline btn-sm" style="flex:1;">填问卷领免费额度</a>
               </div>
             </div>
-
           </div>
         </div>
       </div>
     </section>
 
+    <!-- 下载区 -->
+    <section id="download" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow">Download & Setup</span>
+          <h2>下载与安装指南</h2>
+          <p>阿里云服务器永久直链分发，每次版本构建完成后自动同步更新，支持 Windows 与 macOS 双端。</p>
+        </div>
+
+        <div class="dl-grid">
+          <div class="dl-card">
+            <div>
+              <div class="dl-top">
+                <h3 class="dl-title">Windows 安装版</h3>
+                <span class="tag">推荐 · Win10 / 11</span>
+              </div>
+              <div class="dl-meta" id="win-meta">正在读取最新版本信息...</div>
+              <p style="font-size:14px;color:var(--muted);margin:0;">
+                内置完整本地财务引擎与 SQLite 数据库环境，双击即可安装运行。如在微信内打不开下载，请点击下载后复制链接到 Chrome / Edge 打开。
+              </p>
+            </div>
+            <div class="dl-actions">
+              <button type="button" class="btn btn-primary" onclick="triggerDownload('win')">立即下载 Windows 版</button>
+              <button type="button" class="btn btn-outline" onclick="copyDownloadLink('win')">复制链接</button>
+            </div>
+          </div>
+
+          <div class="dl-card">
+            <div>
+              <div class="dl-top">
+                <h3 class="dl-title">macOS 安装版</h3>
+                <span class="tag tag-sage">Apple Silicon (M1–M4)</span>
+              </div>
+              <div class="dl-meta" id="mac-meta">正在读取最新版本信息...</div>
+              <p style="font-size:14px;color:var(--muted);margin:0;">
+                下载 <code>.dmg</code> 镜像并拖入「应用程序」文件夹即可使用。首次打开如遇系统安全提示，请在访达中右键点击应用选择「打开」。
+              </p>
+            </div>
+            <div class="dl-actions">
+              <button type="button" class="btn btn-dark" onclick="triggerDownload('mac')">立即下载 macOS 版</button>
+              <button type="button" class="btn btn-outline" onclick="copyDownloadLink('mac')">复制链接</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <span class="step-num">01</span>
+            <h4>注册账号</h4>
+            <p>在上方直接注册您的「简账 AI」账号，或在安装客户端后于启动页注册。</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">02</span>
+            <h4>下载并安装</h4>
+            <p>根据您的电脑系统下载对应安装包，安装后启动主程序，本地财务引擎将自动就绪。</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">03</span>
+            <h4>激活 AI 额度</h4>
+            <p>登录账号后输入兑换码，或参与下方有奖调研填写您的账号名领取免费试用额度。</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">04</span>
+            <h4>开启本地智能记账</h4>
+            <p>跟随「建账向导」创建企业账套，体验 AI 全模块制证、对账与经营分析。</p>
+          </div>
+        </div>
+
+        <div class="faq-list">
+          <div class="faq-item">
+            <button type="button" class="faq-q" onclick="toggleFaq(this)">
+              <span>Windows 弹出“Windows 已保护你的电脑”（SmartScreen 拦截）怎么办？</span>
+              <span class="faq-arrow">▾</span>
+            </button>
+            <div class="faq-a">
+              独立发布的桌面软件在首次运行时可能会触发 Windows SmartScreen 提示。您只需在弹窗中点击左侧「更多信息」，再点击右下角「仍要运行」即可正常安装启动。
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q" onclick="toggleFaq(this)">
+              <span>macOS 提示“无法验证开发者”或“已损坏”怎么办？</span>
+              <span class="faq-arrow">▾</span>
+            </button>
+            <div class="faq-a">
+              在「应用程序」中找到「简账 AI」，按住 Control 键右键点击选择「打开」并确认；如仍提示隔离属性，可在终端执行 <code>xattr -cr "/Applications/简账 AI.app"</code> 后再次打开。
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q" onclick="toggleFaq(this)">
+              <span>在微信内置浏览器中点击下载没反应怎么办？</span>
+              <span class="faq-arrow">▾</span>
+            </button>
+            <div class="faq-a">
+              微信内置浏览器会限制直接下载 <code>.exe</code> / <code>.dmg</code> 安装包。点击「复制链接」后粘贴到电脑浏览器（Chrome / Edge / Safari）地址栏即可满速下载。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 问卷调研 -->
+    <section id="survey" class="section section-warm">
+      <div class="container">
+        <div class="survey-box">
+          <div>
+            <span class="tag">有奖调研 · 领免费 AI 试用额度</span>
+            <h2 style="font-family:var(--serif);font-size:28px;margin:12px 0 12px;line-height:1.3;">
+              提交功能与命名建议，免费领取 AI 试用额度
+            </h2>
+            <p style="font-size:15px;color:var(--muted);margin:0;">
+              诚邀您分享对「简账 AI」的<strong>功能优化建议</strong>与全新 <strong>App 名字建议</strong>。所有反馈仅后台私密可见。
+            </p>
+            <div class="survey-note">
+              <strong style="color:var(--terracotta-deep);">额度发放说明：</strong>请先在上方注册账号，并在问卷中准确填写您的<strong>「简账 AI 账号名」</strong>，核实后我们将直接为您发放试用额度。
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;">
+              <a href="https://v.wjx.cn/vm/PKTDqel.aspx#" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                立即前往问卷星填写 ↗
+              </a>
+              <button type="button" class="btn btn-outline" onclick="copyText('https://v.wjx.cn/vm/PKTDqel.aspx#', '问卷星链接已复制')">
+                复制问卷链接
+              </button>
+            </div>
+          </div>
+
+          <div class="qr-card">
+            <img
+              src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data=https%3A%2F%2Fv.wjx.cn%2Fvm%2FPKTDqel.aspx%23"
+              alt="简账 AI 问卷星调研二维码"
+              onerror="this.style.display='none'"
+            />
+            <div style="font-size:14px;font-weight:600;margin-top:10px;">微信 / 浏览器扫码直达问卷</div>
+            <div style="font-size:12px;color:var(--muted);font-family:ui-monospace,monospace;margin-top:4px;">v.wjx.cn/vm/PKTDqel.aspx</div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <!-- ==================== 6. 极简页脚 ==================== -->
-  <footer class="bg-cream border-t border-borderWarm py-10">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-muted">
-      <span>© 2026 简账 AI（Financial Bench）· 本地原生财务工作台</span>
-      <div class="flex items-center gap-2.5">
-        <span>联系邮箱：</span>
-        <code class="px-2.5 py-1 rounded-lg bg-warm text-charcoal font-mono text-xs border border-borderWarm">qinjiaying78@gmail.com</code>
-        <button
-          type="button"
-          onclick="copyTextValue('qinjiaying78@gmail.com', '联系邮箱已复制到剪贴板')"
-          class="px-3 py-1 rounded-lg bg-surface hover:bg-warm text-charcoal border border-borderWarm text-xs font-medium transition-colors"
-        >
-          复制
-        </button>
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 简账 AI（Financial Bench）· 纯本地账套桌面财务工作台</span>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span>联系邮箱：<code>qinjiaying78@gmail.com</code></span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="copyText('qinjiaying78@gmail.com', '联系邮箱已复制')">复制</button>
       </div>
     </div>
   </footer>
 
-  <!-- ==================== 下载引导弹窗 ==================== -->
-  <div id="download-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-charcoal/50 backdrop-blur-xs">
-    <div class="bg-surface w-full max-w-lg rounded-3xl p-6 sm:p-8 border border-borderWarm shadow-xl relative">
-      <!-- 关闭按钮 -->
-      <button
-        type="button"
-        onclick="closeDownloadModal()"
-        aria-label="关闭弹窗"
-        class="absolute top-5 right-5 p-2 rounded-full text-muted hover:text-charcoal hover:bg-warm transition-colors"
-      >
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-        </svg>
-      </button>
-
-      <!-- 标题区 -->
-      <div class="flex items-center gap-3 mb-4 pr-8">
-        <div class="w-10 h-10 rounded-xl bg-terracotta/15 text-terracotta flex items-center justify-center shrink-0">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
-          </svg>
-        </div>
-        <div>
-          <h3 class="font-serif text-lg sm:text-xl font-bold text-charcoal">正在下载简账 AI（Windows 版）</h3>
-          <p class="text-xs text-muted font-mono">jianzhang-ai-win.zip</p>
-        </div>
-      </div>
-
-      <!-- 引导说明 -->
-      <p class="text-sm text-charcoal leading-relaxed mb-4">
-        已尝试在新标签页自动开始下载。若您的浏览器未自动触发下载（或正在微信 / App 内置浏览器中打开），请点击下方按钮复制链接，并粘贴到系统浏览器地址栏中打开即可下载。
+  <!-- 下载引导弹窗 -->
+  <div id="dl-modal" class="modal-mask" onclick="if(event.target===this)closeDlModal()">
+    <div class="modal-card">
+      <button type="button" class="modal-close" onclick="closeDlModal()" aria-label="关闭">×</button>
+      <h3 id="dl-modal-title" style="font-family:var(--serif);margin:0 0 8px;">正在开始下载</h3>
+      <p style="font-size:13.5px;color:var(--muted);margin:0;">
+        已为您触发阿里云直链下载。若浏览器未自动弹出下载（或正在微信中打开），请复制下方链接到系统浏览器地址栏打开：
       </p>
-
-      <!-- 完整下载链接只读框 -->
-      <div class="mb-5">
-        <label for="download-url-box" class="block text-xs font-medium text-muted mb-1.5">完整下载链接：</label>
-        <input
-          id="download-url-box"
-          type="text"
-          readonly
-          class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-borderWarm text-xs font-mono text-charcoal select-all focus:outline-none focus:border-terracotta"
-        />
-      </div>
-
-      <!-- 弹窗操作按钮 -->
-      <div class="flex flex-col sm:flex-row items-center gap-3">
-        <button
-          type="button"
-          onclick="copyDownloadUrl()"
-          class="w-full sm:flex-1 py-3 px-5 rounded-full bg-terracotta hover:bg-terracottaHover text-white text-sm font-medium shadow-xs transition-all active:scale-95 flex items-center justify-center gap-2"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-          </svg>
-          <span>复制下载链接</span>
-        </button>
-
-        <button
-          type="button"
-          onclick="window.open(DOWNLOAD_URL, '_blank', 'noopener,noreferrer')"
-          class="w-full sm:w-auto py-3 px-5 rounded-full bg-surface hover:bg-warm text-charcoal border border-borderWarm text-sm font-medium transition-colors"
-        >
-          再次打开链接
-        </button>
+      <input id="dl-modal-url" class="url-input" type="text" readonly onclick="this.select()" />
+      <div style="display:flex;gap:10px;">
+        <button type="button" class="btn btn-primary" style="flex:1;" onclick="copyText(document.getElementById('dl-modal-url').value, '下载链接已复制')">复制下载链接</button>
+        <button type="button" class="btn btn-outline" onclick="window.open(document.getElementById('dl-modal-url').value, '_blank', 'noopener,noreferrer')">重新下载</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== 全局 Toast 轻提示 ==================== -->
-  <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toast-wrap" class="toast-wrap"></div>
 
-  <!-- ==================== 交互逻辑脚本 ==================== -->
   <script>
-    const DOWNLOAD_URL = 'https://productionresultssa8.blob.core.windows.net/actions-results/35b9ad2a-82c0-4099-bf93-e33142ea71a2/workflow-job-run-737bb535-f39f-5d38-a6cd-9cfe0608d449/artifacts/78dcc7520a71cf909c0cab2765f608601b30d4c12cbdcfeac67a1f7f240d3a53.zip?rscd=attachment%3B+filename%3D%22jianzhang-ai-win.zip%22&rsct=application%2Fzip&se=2026-12-12T03%3A56%3A53Z&sig=KdjYEw1Y4EwoZBIo47B2LisLjkluexkvv%2FPpz239mJc%3D&ske=2026-12-12T06%3A42%3A57Z&skoid=ca7593d4-ee42-46cd-af88-8b886a2f84eb&sks=b&skt=2026-12-12T02%3A42%3A57Z&sktid=398a6654-997b-47e9-b12b-9515b896b4de&skv=2025-11-05&sp=r&spr=https&sr=b&st=2026-12-12T03%3A46%3A48Z&sv=2025-11-05';
-    const SURVEY_URL = 'https://v.wjx.cn/vm/PKTDqel.aspx#';
+    const ALIYUN_ORIGIN = 'http://8.134.24.173:8080';
+    const IS_HTTPS_EXTERNAL = location.protocol === 'https:' && location.hostname !== '8.134.24.173';
+    const API_BASE = IS_HTTPS_EXTERNAL ? ALIYUN_ORIGIN : '';
 
-    document.addEventListener('DOMContentLoaded', () => {
-      // 填充下载弹窗链接输入框
-      const urlBox = document.getElementById('download-url-box');
-      if (urlBox) urlBox.value = DOWNLOAD_URL;
+    let authMode = 'register';
+    let latestInfo = {
+      win: { available: true, filename: 'jianzhang-ai-win.exe', url: '/downloads/jianzhang-ai-win.exe', size_bytes: 0, updated_at: '', version: '0.14.0' },
+      mac: { available: true, filename: 'jianzhang-ai-mac-arm64.dmg', url: '/downloads/jianzhang-ai-mac-arm64.dmg', size_bytes: 0, updated_at: '', version: '0.14.0' },
+    };
 
-      // 点击遮罩关闭下载弹窗
-      const modal = document.getElementById('download-modal');
-      if (modal) {
-        modal.addEventListener('click', (e) => {
-          if (e.target === modal) closeDownloadModal();
-        });
-      }
-
-      // ESC 键关闭弹窗
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeDownloadModal();
-      });
-
-      initMobileMenu();
-      initFaqAccordion();
-    });
-
-    // ---------- 移动端导航菜单 ----------
-    function initMobileMenu() {
-      const btn = document.getElementById('mobile-menu-btn');
-      const menu = document.getElementById('mobile-menu');
-      if (!btn || !menu) return;
-
-      btn.addEventListener('click', () => {
-        menu.classList.toggle('hidden');
-      });
-
-      menu.querySelectorAll('.mobile-nav-link').forEach((el) => {
-        el.addEventListener('click', () => {
-          menu.classList.add('hidden');
-        });
-      });
+    function formatBytes(n) {
+      if (!n) return '';
+      const mb = n / (1024 * 1024);
+      return mb.toFixed(1) + ' MB';
     }
 
-    // ---------- FAQ 手风琴 ----------
-    function initFaqAccordion() {
-      document.querySelectorAll('.faq-toggle').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const item = btn.closest('.faq-item');
-          if (!item) return;
-          const isOpen = item.classList.contains('open');
-          document.querySelectorAll('.faq-item').forEach((el) => el.classList.remove('open'));
-          if (!isOpen) item.classList.add('open');
-        });
-      });
-    }
-
-    // ---------- Windows 下载触发 + 引导弹窗 ----------
-    function handleWindowsDownload() {
+    function formatTime(iso) {
+      if (!iso) return '';
       try {
-        window.open(DOWNLOAD_URL, '_blank', 'noopener,noreferrer');
-      } catch (err) {
-        // 忽略弹窗拦截错误，由引导弹窗兜底
+        const d = new Date(iso);
+        return d.toLocaleString('zh-CN', { hour12: false, month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+      } catch {
+        return '';
       }
-      openDownloadModal();
     }
 
-    function openDownloadModal() {
-      const modal = document.getElementById('download-modal');
-      if (modal) modal.classList.remove('hidden');
+    function fullDownloadUrl(platform) {
+      const item = latestInfo[platform] || {};
+      const path = item.url || (platform === 'mac' ? '/downloads/jianzhang-ai-mac-arm64.dmg' : '/downloads/jianzhang-ai-win.exe');
+      return (API_BASE || location.origin) + path;
     }
 
-    function closeDownloadModal() {
-      const modal = document.getElementById('download-modal');
-      if (modal) modal.classList.add('hidden');
+    async function loadLatestMeta() {
+      if (IS_HTTPS_EXTERNAL) {
+        document.getElementById('win-meta').textContent = 'v0.14.0 · jianzhang-ai-win.exe · 阿里云直连';
+        document.getElementById('mac-meta').textContent = 'v0.14.0 · jianzhang-ai-mac-arm64.dmg · 阿里云直连';
+        return;
+      }
+      try {
+        const res = await fetch(API_BASE + '/downloads/latest.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error('status ' + res.status);
+        const data = await res.json();
+        latestInfo = data;
+        ['win', 'mac'].forEach((k) => {
+          const item = data[k] || {};
+          const el = document.getElementById(k + '-meta');
+          if (!el) return;
+          if (item.available) {
+            const parts = ['v' + (item.version || data.version || '0.14.0'), item.filename];
+            if (item.size_bytes) parts.push(formatBytes(item.size_bytes));
+            if (item.updated_at) parts.push('更新于 ' + formatTime(item.updated_at));
+            el.textContent = parts.join(' · ');
+          } else {
+            el.textContent = '构建同步中，请稍后刷新查看';
+          }
+        });
+      } catch {
+        document.getElementById('win-meta').textContent = 'jianzhang-ai-win.exe · 阿里云直连';
+        document.getElementById('mac-meta').textContent = 'jianzhang-ai-mac-arm64.dmg · 阿里云直连';
+      }
     }
 
-    function copyDownloadUrl() {
-      copyTextValue(DOWNLOAD_URL, '下载链接已复制，请粘贴到浏览器地址栏打开');
+    function triggerDownload(platform) {
+      const url = fullDownloadUrl(platform);
+      document.getElementById('dl-modal-title').textContent =
+        platform === 'mac' ? '正在下载简账 AI（macOS 版）' : '正在下载简账 AI（Windows 版）';
+      document.getElementById('dl-modal-url').value = url;
+      document.getElementById('dl-modal').classList.add('is-open');
+      const a = document.createElement('a');
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
     }
 
-    function copySurveyUrl() {
-      copyTextValue(SURVEY_URL, '问卷星链接已复制到剪贴板');
+    function copyDownloadLink(platform) {
+      copyText(fullDownloadUrl(platform), '下载链接已复制，请粘贴到浏览器地址栏打开');
     }
 
-    // ---------- 兼容性剪贴板复制（支持 iFrame 环境） ----------
-    function copyTextValue(text, successMsg) {
+    function closeDlModal() {
+      document.getElementById('dl-modal').classList.remove('is-open');
+    }
+
+    function switchAuthTab(mode) {
+      authMode = mode;
+      document.getElementById('tab-register').classList.toggle('is-active', mode === 'register');
+      document.getElementById('tab-login').classList.toggle('is-active', mode === 'login');
+      document.getElementById('confirm-wrap').style.display = mode === 'register' ? 'block' : 'none';
+      document.getElementById('auth-submit-btn').textContent = mode === 'register' ? '立即注册账号' : '登录并查看额度';
+      setAuthMsg('', '');
+    }
+
+    function setAuthMsg(text, type) {
+      const el = document.getElementById('auth-msg');
+      el.className = 'form-msg' + (type === 'error' ? ' is-error' : type === 'ok' ? ' is-ok' : '');
+      el.textContent = text || '';
+    }
+
+    async function handleAuthSubmit(event) {
+      event.preventDefault();
+      if (IS_HTTPS_EXTERNAL) {
+        showToast('正在跳转至阿里云官方注册入口...');
+        window.location.href = ALIYUN_ORIGIN + '/#account';
+        return;
+      }
+      const username = document.getElementById('auth-username').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const confirmPwd = document.getElementById('auth-password-confirm').value;
+
+      if (username.length < 3 || username.length > 32) {
+        setAuthMsg('账号名长度须在 3–32 位之间', 'error');
+        return;
+      }
+      if (authMode === 'register') {
+        if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+          setAuthMsg('密码须至少 8 位，且同时包含字母和数字', 'error');
+          return;
+        }
+        if (password !== confirmPwd) {
+          setAuthMsg('两次输入的密码不一致，请核对后重试', 'error');
+          return;
+        }
+      }
+
+      const btn = document.getElementById('auth-submit-btn');
+      btn.disabled = true;
+      setAuthMsg('', '');
+      try {
+        const endpoint = authMode === 'register' ? '/auth/register' : '/auth/login';
+        const res = await fetch(API_BASE + endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.detail || '操作失败，请检查账号密码');
+        }
+        localStorage.setItem('jz_portal_token', data.access_token || '');
+        localStorage.setItem('jz_portal_user', data.username || username);
+        showToast(authMode === 'register' ? '注册成功！欢迎使用简账 AI' : '登录成功');
+        await renderLoggedIn();
+      } catch (err) {
+        setAuthMsg(err.message || '请求失败，请稍后重试', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function renderLoggedIn() {
+      const token = localStorage.getItem('jz_portal_token') || '';
+      const user = localStorage.getItem('jz_portal_user') || '';
+      const formsWrap = document.getElementById('auth-forms-wrap');
+      const loggedPanel = document.getElementById('logged-panel');
+      if (!token || !user || IS_HTTPS_EXTERNAL) {
+        formsWrap.style.display = 'block';
+        loggedPanel.classList.remove('is-visible');
+        return;
+      }
+      formsWrap.style.display = 'none';
+      loggedPanel.classList.add('is-visible');
+      document.getElementById('logged-username').textContent = user;
+      const quotaBox = document.getElementById('quota-summary');
+      quotaBox.textContent = '正在读取会员与 Token 额度...';
+      try {
+        const res = await fetch(API_BASE + '/billing/me', {
+          headers: { Authorization: 'Bearer ' + token },
+        });
+        if (res.status === 401) {
+          logoutPortal();
+          return;
+        }
+        const data = await res.json();
+        const sub = data.subscription || {};
+        if (sub.active) {
+          const rem = Number(sub.remaining_tokens || 0).toLocaleString('zh-CN');
+          const total = Number(sub.quota_tokens || 0).toLocaleString('zh-CN');
+          const exp = sub.expires_at ? new Date(sub.expires_at * 1000).toLocaleDateString('zh-CN') : '有效';
+          quotaBox.innerHTML = `<strong style="color:var(--sage);">● 会员已激活</strong><br>剩余额度：<strong>${rem}</strong> / ${total} Tokens<br><span style="font-size:12px;color:var(--muted);">有效期至 ${exp} · 下载客户端使用此账号登录即可自动同步</span>`;
+        } else {
+          quotaBox.innerHTML = `<strong>当前暂无可用 AI 额度</strong><br><span style="font-size:12.5px;color:var(--muted);">可在下方输入兑换码激活，或点击「填问卷领免费额度」填写您的账号名 <code>${user}</code> 申请试用额度。</span>`;
+        }
+      } catch {
+        quotaBox.textContent = '额度读取失败，请稍后刷新重试。';
+      }
+    }
+
+    async function handleRedeem() {
+      const token = localStorage.getItem('jz_portal_token') || '';
+      const input = document.getElementById('redeem-code-input');
+      const code = (input.value || '').trim();
+      if (!code) {
+        showToast('请输入兑换码');
+        return;
+      }
+      const btn = document.getElementById('redeem-btn');
+      btn.disabled = true;
+      try {
+        const res = await fetch(API_BASE + '/billing/redeem', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          body: JSON.stringify({ code }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || '兑换失败');
+        input.value = '';
+        showToast('兑换成功！AI 额度已到账');
+        await renderLoggedIn();
+      } catch (err) {
+        showToast(err.message || '兑换失败');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function copyLoggedUsername() {
+      const user = localStorage.getItem('jz_portal_user') || '';
+      if (user) copyText(user, '账号名已复制，可直接粘贴到问卷中');
+    }
+
+    function logoutPortal() {
+      localStorage.removeItem('jz_portal_token');
+      localStorage.removeItem('jz_portal_user');
+      renderLoggedIn();
+    }
+
+    function toggleFaq(btn) {
+      const item = btn.closest('.faq-item');
+      const open = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach((el) => el.classList.remove('open'));
+      if (!open) item.classList.add('open');
+    }
+
+    function copyText(text, msg) {
       if (!text) return;
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      textarea.style.left = '-9999px';
-      document.body.appendChild(textarea);
-      textarea.focus();
-      textarea.select();
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg || '已复制')).catch(() => fallbackCopy(text, msg));
+      } else {
+        fallbackCopy(text, msg);
+      }
+    }
+
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
       try {
         document.execCommand('copy');
-        showToast(successMsg || '已复制到剪贴板');
-      } catch (err) {
-        showToast('复制失败，请手动选中复制', 'error');
+        showToast(msg || '已复制');
+      } catch {
+        showToast('复制失败，请手动选中复制');
       }
-      document.body.removeChild(textarea);
+      ta.remove();
     }
 
-    // ---------- Toast 轻提示 ----------
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toast-container');
-      if (!container) return;
-      const toast = document.createElement('div');
-      const bgClass = type === 'error' ? 'bg-red-700 text-white' : 'bg-charcoal text-cream';
-      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 transition-all duration-300 translate-y-2 opacity-0 ${bgClass}`;
-      toast.textContent = message;
-      container.appendChild(toast);
-
-      requestAnimationFrame(() => {
-        toast.classList.remove('translate-y-2', 'opacity-0');
-      });
-
-      setTimeout(() => {
-        toast.classList.add('translate-y-2', 'opacity-0');
-        setTimeout(() => toast.remove(), 300);
-      }, 2800);
+    function showToast(msg) {
+      const wrap = document.getElementById('toast-wrap');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
     }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadLatestMeta();
+      renderLoggedIn();
+    });
   </script>
 </body>
 </html>
